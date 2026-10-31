@@ -11,6 +11,7 @@ public final class SwiftDataApplianceService {
         name: String,
         brand: String? = nil,
         category: String? = nil,
+        userEmail: String = "",
         powerW: Int,
         quantity: Int = 1,
         hoursPerDay: Double,
@@ -30,6 +31,7 @@ public final class SwiftDataApplianceService {
             name: trimmedName,
             brand: brand?.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty == true ? nil : brand,
             category: category?.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty == true ? nil : category,
+            userEmail: user?.email ?? userEmail,
             powerW: powerW,
             quantity: max(1, quantity),
             hoursPerDay: hoursPerDay,
@@ -37,6 +39,9 @@ public final class SwiftDataApplianceService {
             daysPerWeek: normalizedDays,
             user: user
         )
+
+        appliance.user = user
+        appliance.userEmail = user?.email ?? userEmail
 
         context.insert(appliance)
         try context.save()
@@ -95,43 +100,16 @@ public final class SwiftDataApplianceService {
         try deleteAppliance(context: context, appliance: appliance)
     }
 
-    /// Seeds standard household appliances matching Sri Lankan household profiles and coursework specifications
-    @discardableResult
-    public func seedDefaultHouseholdAppliances(context: ModelContext) throws -> [Appliance] {
-        let defaults: [(name: String, brand: String?, category: String, powerW: Int, qty: Int, hours: Double, mode: String, days: Int?)] = [
-            ("Air Conditioner", "Inverter AC", "Cooling", 1200, 1, 6.0, "All day", nil),
-            ("Refrigerator", "Double Door", "Refrigeration", 150, 1, 24.0, "All day", nil),
-            ("Ceiling Fans", "KDK", "Ventilation", 75, 3, 8.0, "All day", nil),
-            ("LED Lighting", "Philips", "Lighting", 15, 6, 5.0, "All day", nil),
-            ("Smart TV", "Samsung", "Entertainment", 100, 1, 4.0, "All day", nil),
-            ("Washing Machine", "LG", "Cleaning", 500, 1, 2.0, "Weekly", 3)
-        ]
-        
-        var created: [Appliance] = []
-        for def in defaults {
-            let app = Appliance(
-                name: def.name,
-                brand: def.brand,
-                category: def.category,
-                powerW: def.powerW,
-                quantity: def.qty,
-                hoursPerDay: def.hours,
-                usageMode: def.mode,
-                daysPerWeek: def.days
-            )
-            context.insert(app)
-            created.append(app)
+    public func appliances(for email: String, in allAppliances: [Appliance]) -> [Appliance] {
+        let trimmed = email.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
+        guard !trimmed.isEmpty else {
+            return allAppliances.filter { $0.userEmail.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty && $0.user == nil }
         }
-        
-        try context.save()
-        return created
-    }
-    
-    /// Seeds default appliances only if the database has none
-    public func seedIfNeeded(context: ModelContext) throws {
-        let existing = try fetchAppliances(context: context)
-        if existing.isEmpty {
-            try seedDefaultHouseholdAppliances(context: context)
+
+        return allAppliances.filter { appliance in
+            let byUserEmail = appliance.userEmail.lowercased() == trimmed
+            let byRelationEmail = (appliance.user?.email.lowercased() == trimmed)
+            return byUserEmail || byRelationEmail
         }
     }
 }

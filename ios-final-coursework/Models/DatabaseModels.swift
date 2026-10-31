@@ -70,6 +70,7 @@ public final class Appliance {
     public var name: String
     public var brand: String?
     public var category: String?
+    public var userEmail: String = ""
     public var powerW: Int
     public var quantity: Int
     public var hoursPerDay: Double
@@ -83,6 +84,7 @@ public final class Appliance {
         name: String,
         brand: String? = nil,
         category: String? = nil,
+        userEmail: String = "",
         powerW: Int,
         quantity: Int = 1,
         hoursPerDay: Double,
@@ -94,6 +96,7 @@ public final class Appliance {
         self.name = name
         self.brand = brand
         self.category = category
+        self.userEmail = userEmail
         self.powerW = powerW
         self.quantity = quantity
         self.hoursPerDay = hoursPerDay

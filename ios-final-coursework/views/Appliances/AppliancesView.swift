@@ -5,15 +5,26 @@ public struct AppliancesView: View {
     @EnvironmentObject var navState: AppNavigationState
     @Environment(\.modelContext) private var modelContext
     @Query(sort: \Appliance.name) private var savedAppliances: [Appliance]
-    @Query(sort: \ElectricityBill.periodEnd, order: .reverse) private var savedBills: [ElectricityBill]
+    @Query(sort: \SavedBill.scannedDate, order: .reverse) private var savedBills: [SavedBill]
+
+    @State private var applianceToDelete: Appliance?
+    @State private var showDeleteConfirmation = false
+
+    private var userAppliances: [Appliance] {
+        SwiftDataApplianceService.shared.appliances(for: navState.email, in: savedAppliances)
+    }
 
     public init() {}
 
     public var body: some View {
         VStack(alignment: .leading, spacing: 0) {
-            // Navigation Back
-            CustomBackButton(title: "Analysis") {
-                navState.navigate(to: .analysis)
+            CustomBackButton(title: navState.isFirstTimeApplianceSetup ? "Skip to Home" : "Analysis") {
+                if navState.isFirstTimeApplianceSetup {
+                    navState.isFirstTimeApplianceSetup = false
+                    navState.navigate(to: .home)
+                } else {
+                    navState.navigate(to: .analysis)
+                }
             }
             .padding(.top, 12)
             .padding(.bottom, 20)
@@ -21,7 +32,6 @@ public struct AppliancesView: View {
 
             ScrollView(showsIndicators: false) {
                 VStack(alignment: .leading, spacing: 20) {
-                    // Headings
                     VStack(alignment: .leading, spacing: 6) {
                         Text("Appliances")
                             .font(.system(size: 30, weight: .bold))
@@ -32,78 +42,56 @@ public struct AppliancesView: View {
                             .foregroundColor(EnergyLensTheme.textSecondary)
                     }
 
-                    // Section: Household profiles
                     HStack {
                         Text("Household profiles")
                             .font(.system(size: 19, weight: .bold))
                             .foregroundColor(EnergyLensTheme.textPrimary)
-                        
+
                         Spacer()
-                        
-                        if savedAppliances.isEmpty {
-                            Button("Load Samples") {
-                                try? SwiftDataApplianceService.shared.seedDefaultHouseholdAppliances(context: modelContext)
-                            }
-                            .font(.system(size: 14, weight: .bold))
-                            .foregroundColor(EnergyLensTheme.accentGreen)
-                        }
                     }
 
                     VStack(spacing: 12) {
-                        if savedAppliances.isEmpty {
-                            VStack(spacing: 12) {
-                                applianceItem(
-                                    icon: "powerplug",
-                                    iconBg: Color(red: 0.12, green: 0.52, blue: 0.65),
-                                    name: "No saved appliances",
-                                    specs: "Add an appliance or load standard household samples",
-                                    kwhBadge: nil
-                                )
-                                
-                                Button(action: {
-                                    try? SwiftDataApplianceService.shared.seedDefaultHouseholdAppliances(context: modelContext)
-                                }) {
-                                    HStack {
-                                        Image(systemName: "sparkles")
-                                        Text("Load Standard Coursework Appliances")
-                                    }
-                                    .font(.system(size: 14, weight: .semibold))
-                                    .foregroundColor(Color(red: 0.10, green: 0.38, blue: 0.42))
-                                    .frame(maxWidth: .infinity)
-                                    .padding(.vertical, 12)
-                                    .background(Color(red: 0.88, green: 0.95, blue: 0.97))
-                                    .cornerRadius(12)
-                                }
-                            }
+                        if userAppliances.isEmpty {
+                            applianceItem(
+                                icon: "powerplug",
+                                iconBg: Color(red: 0.12, green: 0.52, blue: 0.65),
+                                name: "No saved appliances",
+                                specs: "Add your household appliances to begin calibration.",
+                                kwhBadge: nil,
+                                onOpen: nil,
+                                onDelete: nil
+                            )
                         } else {
-                            let targetKwh = savedBills.first?.consumptionKwh
-                            ForEach(savedAppliances) { appliance in
+                            let targetKwh = savedBills.first?.totalKWh
+                            ForEach(userAppliances) { appliance in
                                 let cal = ApplianceCalibrationService.shared.calibrateSingleAppliance(
                                     appliance: appliance,
-                                    allAppliances: savedAppliances,
+                                    allAppliances: userAppliances,
                                     targetBillKwh: targetKwh
                                 )
                                 let badgeText = "\(Int(round(cal.calibratedKwh))) kWh"
-                                
-                                Button(action: {
-                                    navState.selectedAppliance = appliance.name
-                                    navState.selectedApplianceID = appliance.id
-                                    navState.selectedApplianceId = appliance.id
-                                    navState.navigate(to: .applianceDetail)
-                                }) {
-                                    applianceItem(
-                                        icon: applianceIcon(for: appliance.category ?? appliance.name),
-                                        iconBg: applianceColor(for: appliance.category ?? appliance.name),
-                                        name: appliance.name,
-                                        specs: specText(for: appliance),
-                                        kwhBadge: badgeText
-                                    )
-                                }
+
+                                applianceItem(
+                                    icon: applianceIcon(for: appliance.category ?? appliance.name),
+                                    iconBg: applianceColor(for: appliance.category ?? appliance.name),
+                                    name: appliance.name,
+                                    specs: specText(for: appliance),
+                                    kwhBadge: badgeText,
+                                    onOpen: {
+                                        navState.selectedAppliance = appliance.name
+                                        navState.selectedApplianceID = appliance.id
+                                        navState.selectedApplianceId = appliance.id
+                                        navState.navigate(to: .applianceDetail)
+                                    },
+                                    onDelete: {
+                                        applianceToDelete = appliance
+                                        showDeleteConfirmation = true
+                                    }
+                                )
                             }
                         }
                     }
 
-                    // Callout Box
                     Text("Power ratings are nameplate values. Your bill and these profiles help calibrate estimated consumption.")
                         .font(.system(size: 13, weight: .regular))
                         .foregroundColor(EnergyLensTheme.textSecondary)
@@ -115,9 +103,26 @@ public struct AppliancesView: View {
 
                     Spacer(minLength: 20)
 
-                    // Add Appliance Button
-                    GradientButton(title: "Add Appliance") {
-                        navState.navigate(to: .addAppliance)
+                    VStack(spacing: 12) {
+                        GradientButton(title: "Add Appliance") {
+                            navState.editingApplianceId = nil
+                            navState.navigate(to: .addAppliance)
+                        }
+
+                        if !userAppliances.isEmpty {
+                            Button(action: {
+                                navState.isFirstTimeApplianceSetup = false
+                                navState.navigate(to: .home)
+                            }) {
+                                Text("Continue to Dashboard")
+                                    .font(.system(size: 16, weight: .bold))
+                                    .foregroundColor(Color(red: 0.10, green: 0.38, blue: 0.42))
+                                    .frame(maxWidth: .infinity)
+                                    .padding(.vertical, 16)
+                                    .background(Color(red: 0.88, green: 0.95, blue: 0.97))
+                                    .cornerRadius(14)
+                            }
+                        }
                     }
                     .padding(.bottom, 24)
                 }
@@ -125,6 +130,33 @@ public struct AppliancesView: View {
             }
         }
         .background(Color.white.ignoresSafeArea())
+        .confirmationDialog(
+            "Delete Appliance",
+            isPresented: $showDeleteConfirmation,
+            titleVisibility: .visible
+        ) {
+            Button("Delete", role: .destructive) {
+                deleteSelectedAppliance()
+            }
+            Button("Cancel", role: .cancel) {}
+        } message: {
+            Text("Are you sure you want to delete this appliance?")
+        }
+    }
+
+    private func deleteSelectedAppliance() {
+        guard let appliance = applianceToDelete else { return }
+        do {
+            try SwiftDataApplianceService.shared.deleteAppliance(context: modelContext, appliance: appliance)
+            WidgetDataStore.shared.syncFrom(
+                bills: savedBills,
+                appliances: userAppliances.filter { $0.id != appliance.id },
+                user: nil
+            )
+        } catch {
+            print("Failed to delete appliance: \(error)")
+        }
+        applianceToDelete = nil
     }
 
     private func specText(for appliance: Appliance) -> String {
@@ -165,7 +197,15 @@ public struct AppliancesView: View {
     }
 
     @ViewBuilder
-    private func applianceItem(icon: String, iconBg: Color, name: String, specs: String, kwhBadge: String? = nil) -> some View {
+    private func applianceItem(
+        icon: String,
+        iconBg: Color,
+        name: String,
+        specs: String,
+        kwhBadge: String? = nil,
+        onOpen: (() -> Void)?,
+        onDelete: (() -> Void)?
+    ) -> some View {
         HStack(spacing: 14) {
             ZStack {
                 RoundedRectangle(cornerRadius: 10, style: .continuous)
@@ -199,9 +239,24 @@ public struct AppliancesView: View {
                     .clipShape(Capsule())
             }
 
-            Image(systemName: "chevron.right")
-                .font(.system(size: 14, weight: .medium))
-                .foregroundColor(EnergyLensTheme.textMuted)
+            if let onDelete {
+                Button(action: onDelete) {
+                    Image(systemName: "trash")
+                        .font(.system(size: 14, weight: .bold))
+                        .foregroundColor(Color(red: 0.80, green: 0.20, blue: 0.20))
+                        .frame(width: 30, height: 30)
+                }
+                .buttonStyle(.plain)
+            }
+
+            if let onOpen {
+                Button(action: onOpen) {
+                    Image(systemName: "chevron.right")
+                        .font(.system(size: 14, weight: .medium))
+                        .foregroundColor(EnergyLensTheme.textMuted)
+                }
+                .buttonStyle(.plain)
+            }
         }
         .padding(.vertical, 14)
         .padding(.horizontal, 16)

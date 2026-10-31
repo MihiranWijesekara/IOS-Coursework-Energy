@@ -1,4 +1,5 @@
 import SwiftUI
+import SwiftData
 
 public struct SignInView: View {
     @EnvironmentObject var navState: AppNavigationState
@@ -120,7 +121,12 @@ public struct SignInView: View {
                         // Sign in to Firebase Auth in the background
                         let enteredPassword = password
                         Task { _ = try? await FirebaseRESTService.shared.signIn(email: trimmedEmail, password: enteredPassword) }
-                        navState.navigate(to: .home)
+
+                        let allAppliances = (try? modelContext.fetch(FetchDescriptor<Appliance>(sortBy: [SortDescriptor(\.name)]))) ?? []
+                        let userAppliances = SwiftDataApplianceService.shared.appliances(for: user.email, in: allAppliances)
+                        let needsSetup = userAppliances.isEmpty
+                        navState.isFirstTimeApplianceSetup = needsSetup
+                        navState.navigate(to: needsSetup ? .appliances : .home)
                     } else {
                         alertMessage = "Invalid email or password. Please try again."
                         showAlert = true

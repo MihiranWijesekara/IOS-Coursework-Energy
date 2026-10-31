@@ -258,7 +258,6 @@ public struct CreateAccountView: View {
                         storedPasscode = passcodeInput.isEmpty ? "123456" : passcodeInput
                         hasRegisteredAccount = true
                         lastLoggedInEmail = savedUser.email
-                        try? SwiftDataApplianceService.shared.seedIfNeeded(context: modelContext)
                         
                         // Sync the new account to Firebase (Auth + Firestore profile)
                         let registeredPassword = password
@@ -267,9 +266,10 @@ public struct CreateAccountView: View {
                             try? await FirebaseRESTService.shared.syncUserProfile(user: savedUser)
                         }
                         
-                        // First-time registration goes straight to Home
+                        // First-time registration goes to appliance setup before Home.
                         navState.isAuthenticated = true
-                        navState.navigate(to: .home)
+                        navState.isFirstTimeApplianceSetup = true
+                        navState.navigate(to: .appliances)
                     } catch {
                         alertMessage = "Unable to save the account. Please try again."
                         showAlert = true

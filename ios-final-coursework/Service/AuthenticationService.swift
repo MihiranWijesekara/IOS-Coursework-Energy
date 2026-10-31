@@ -28,14 +28,13 @@ public final class AuthenticationService: ObservableObject {
         }
     }
     
-    /// True when Face ID / Touch ID hardware is present and enrolled.
+    
     public func canUseBiometrics() -> Bool {
         var error: NSError?
         return LAContext().canEvaluatePolicy(.deviceOwnerAuthenticationWithBiometrics, error: &error)
     }
     
-    /// Evaluates biometrics. Completes with `false` immediately when biometrics are unavailable,
-    /// or when evaluation fails / is cancelled, so callers can fall back to the passcode pad.
+    
     public func authenticateWithBiometrics(completion: @escaping (Bool) -> Void) {
         let context = LAContext()
         var error: NSError?

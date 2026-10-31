@@ -83,17 +83,17 @@ public final class EnergyPredictionService: @unchecked Sendable {
         } catch {
             lastModelError = "Core ML prediction error: \(error.localizedDescription)"
             return nil
-        }
+        }        
     }
 
-    /// Sri Lankan CEB domestic tiered tariff estimation (Domestic Purpose D-1/D-2)
+   
     public static func estimateCEBDomesticCost(kwh: Double) -> Double {
         let units = max(0.0, kwh)
         var energyCharge: Double = 0.0
         var fixedCharge: Double = 0.0
 
         if units <= 60 {
-            // Low-consumption tier
+           
             if units <= 30 {
                 energyCharge = units * 8.0
                 fixedCharge = 150.0
@@ -102,7 +102,7 @@ public final class EnergyPredictionService: @unchecked Sendable {
                 fixedCharge = 300.0
             }
         } else {
-            // General domestic tier
+           
             if units <= 90 {
                 energyCharge = (60 * 16.0) + ((units - 60) * 25.0)
                 fixedCharge = 400.0
@@ -119,9 +119,7 @@ public final class EnergyPredictionService: @unchecked Sendable {
         return subtotal + sscLevy
     }
 
-    // MARK: - Public API
 
-    /// Predicts next month's consumption and cost. Returns nil when there are no saved bills.
     public func predictNextMonth(
         bills: [SavedBill],
         appliances: [Appliance] = [],
@@ -132,10 +130,9 @@ public final class EnergyPredictionService: @unchecked Sendable {
     ) -> EnergyPrediction? {
         guard !bills.isEmpty else { return nil }
 
-        // Phase 5: Read resolved occupants from user model or parameter
         let resolvedOccupants = max(1, user?.occupants ?? occupants)
 
-        // Phase 5: Sort bills chronologically by actualBillingDate descending
+       
         let sorted = bills.sorted { $0.actualBillingDate > $1.actualBillingDate }
         guard let latest = sorted.first else { return nil }
 
@@ -151,7 +148,7 @@ public final class EnergyPredictionService: @unchecked Sendable {
         }
         let kwh = max(1.0, mlValue)
 
-        // Phase 5: Calculate next-month cost using Sri Lankan CEB tiered tariff or effective rate
+        
         let billAmount = latest.monthlyBill > 0 ? latest.monthlyBill : latest.totalAmount
         let userEffectiveRate = latest.totalKWh > 0 ? (billAmount / latest.totalKWh) : 0.0
         let raw = latest.currency.uppercased()

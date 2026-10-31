@@ -13,6 +13,10 @@ public struct ConsumptionBreakdownView: View {
     @Query(sort: \ElectricityBill.periodEnd, order: .reverse) private var savedBills: [ElectricityBill]
     @Query(sort: \SavedBill.scannedDate, order: .reverse) private var pdfSavedBills: [SavedBill]
     @Query(sort: \Appliance.name) private var savedAppliances: [Appliance]
+
+    private var userAppliances: [Appliance] {
+        SwiftDataApplianceService.shared.appliances(for: navState.email, in: savedAppliances)
+    }
     
     private var hasBills: Bool {
         !savedBills.isEmpty || !pdfSavedBills.isEmpty
@@ -21,16 +25,14 @@ public struct ConsumptionBreakdownView: View {
     // Computed calibrated values
     private var calibrationResult: (items: [CalibratedApplianceItem], totalKwh: Double, highest: CalibratedApplianceItem?) {
         let billKwh = pdfSavedBills.first?.totalKWh ?? savedBills.first?.consumptionKwh
-        if !savedAppliances.isEmpty {
+        if !userAppliances.isEmpty {
             let res = ApplianceCalibrationService.shared.calibrateAppliances(
-                appliances: savedAppliances,
+                appliances: userAppliances,
                 targetBillKwh: billKwh
             )
             return (res.items, res.totalKwh, res.highestConsumer)
         } else {
-            let total = billKwh ?? 0.0
-            let items = ApplianceCalibrationService.defaultCalibratedItems(totalBillKwh: total > 0 ? total : 180.0)
-            return (items, total, items.first)
+            return ([], 0, nil)
         }
     }
     
@@ -60,11 +62,60 @@ public struct ConsumptionBreakdownView: View {
             
             if !hasBills {
                 emptyStateView
+            } else if userAppliances.isEmpty {
+                appliancesRequiredStateView
             } else {
                 contentScrollView
             }
         }
         .background(Color.white.ignoresSafeArea())
+    }
+
+    private var appliancesRequiredStateView: some View {
+        ScrollView(showsIndicators: false) {
+            VStack(alignment: .leading, spacing: 18) {
+                Text("Consumption\nBreakdown")
+                    .font(.system(size: 30, weight: .bold))
+                    .foregroundColor(EnergyLensTheme.textPrimary)
+                    .lineSpacing(2)
+
+                VStack(spacing: 12) {
+                    Image(systemName: "powerplug")
+                        .font(.system(size: 38, weight: .light))
+                        .foregroundColor(Color(red: 0.10, green: 0.40, blue: 0.45))
+                        .padding(.top, 12)
+
+                    Text("Add Household Appliances")
+                        .font(.system(size: 20, weight: .bold))
+                        .foregroundColor(EnergyLensTheme.textPrimary)
+
+                    Text("You already imported a bill. Add your household appliances to generate a calibrated breakdown.")
+                        .font(.system(size: 14, weight: .regular))
+                        .foregroundColor(EnergyLensTheme.textSecondary)
+                        .multilineTextAlignment(.center)
+                        .lineSpacing(2)
+                        .padding(.horizontal, 14)
+                        .padding(.bottom, 8)
+                }
+                .frame(maxWidth: .infinity)
+                .padding(.vertical, 24)
+                .padding(.horizontal, 20)
+                .background(Color.white)
+                .cornerRadius(20)
+                .overlay(
+                    RoundedRectangle(cornerRadius: 20)
+                        .stroke(EnergyLensTheme.borderSubtle, lineWidth: 1)
+                )
+
+                GradientButton(title: "Add Household Appliances") {
+                    navState.navigate(to: .appliances)
+                }
+                .padding(.top, 12)
+
+                Spacer(minLength: 30)
+            }
+            .padding(.horizontal, 24)
+        }
     }
     
     private var emptyStateView: some View {

@@ -48,7 +48,7 @@ public final class ApplianceCalibrationService {
     ) -> (items: [CalibratedApplianceItem], totalKwh: Double, highestConsumer: CalibratedApplianceItem?) {
         
         guard !appliances.isEmpty else {
-            return ([], targetBillKwh ?? 0, nil)
+            return ([], 0, nil)
         }
         
         // 1. Calculate uncalibrated theoretical kWh for each appliance
@@ -98,19 +98,6 @@ public final class ApplianceCalibrationService {
         return (resultItems, totalTarget, highest)
     }
     
-    /// Fallback default calibrated profiles matching coursework specifications when no custom appliances exist
-    public static func defaultCalibratedItems(totalBillKwh: Double = 180.0) -> [CalibratedApplianceItem] {
-        return [
-            CalibratedApplianceItem(name: "Air Conditioner", rawKwh: 72, calibratedKwh: totalBillKwh * 0.40, percentage: 0.40, icon: "air.conditioner.horizontal", color: Color(red: 0.12, green: 0.55, blue: 0.32)),
-            CalibratedApplianceItem(name: "Refrigerator", rawKwh: 45, calibratedKwh: totalBillKwh * 0.25, percentage: 0.25, icon: "refrigerator", color: Color(red: 0.95, green: 0.60, blue: 0.10)),
-            CalibratedApplianceItem(name: "Fans", rawKwh: 21.6, calibratedKwh: totalBillKwh * 0.12, percentage: 0.12, icon: "fanblades", color: Color(red: 0.55, green: 0.35, blue: 0.85)),
-            CalibratedApplianceItem(name: "Lights", rawKwh: 14.4, calibratedKwh: totalBillKwh * 0.08, percentage: 0.08, icon: "lightbulb", color: Color(red: 0.90, green: 0.30, blue: 0.55)),
-            CalibratedApplianceItem(name: "Others", rawKwh: 14.4, calibratedKwh: totalBillKwh * 0.08, percentage: 0.08, icon: "powerplug", color: Color(red: 0.25, green: 0.50, blue: 0.90)),
-            CalibratedApplianceItem(name: "TV", rawKwh: 12.6, calibratedKwh: totalBillKwh * 0.07, percentage: 0.07, icon: "tv", color: Color(red: 0.95, green: 0.45, blue: 0.20))
-        ]
-    }
-    
-
     public func calibrateSingleAppliance(
         appliance: Appliance,
         allAppliances: [Appliance],

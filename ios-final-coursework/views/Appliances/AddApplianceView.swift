@@ -6,10 +6,13 @@
 //
 
 import SwiftUI
+import SwiftData
 
 public struct AddApplianceView: View {
     @EnvironmentObject var navState: AppNavigationState
     @Environment(\.modelContext) private var modelContext
+    @Query(sort: \Appliance.name) private var allAppliances: [Appliance]
+    @Query private var allUsers: [User]
     @State private var showAlert = false
     @State private var alertMessage = ""
     @State private var applianceToEdit: Appliance?
@@ -298,11 +301,23 @@ public struct AddApplianceView: View {
         }
         .background(Color.white.ignoresSafeArea())
         .onAppear {
+            if applianceToEdit == nil, let editingId = navState.editingApplianceId {
+                let userAppliances = SwiftDataApplianceService.shared.appliances(for: navState.email, in: allAppliances)
+                applianceToEdit = userAppliances.first(where: { $0.id == editingId })
+            }
+
             if let appliance = applianceToEdit {
                 applianceName = appliance.name
                 applianceBrandName = appliance.brand ?? ""
                 category = appliance.category ?? "Select a category"
-                customCategory = category == "Other" ? "" : ""
+                if !categories.contains(category), !category.isEmpty {
+                    customCategory = category
+                    category = "Other"
+                } else if category == "Other" {
+                    customCategory = appliance.category ?? ""
+                } else {
+                    customCategory = ""
+                }
                 powerRating = "\(appliance.powerW)"
                 hoursPerDay = "\(appliance.hoursPerDay)"
                 quantity = appliance.quantity
@@ -341,6 +356,7 @@ public struct AddApplianceView: View {
         let finalUsageMode = usageMode == "Weekly" ? "Weekly" : "All day"
         let finalDaysPerWeek = finalUsageMode == "Weekly" ? min(max(1, daysPerWeek), 7) : nil
         let finalCategory = category == "Other" ? (customCategory.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ? "Other" : customCategory) : category
+        let currentUser = allUsers.first(where: { $0.email.lowercased() == navState.email.lowercased() })
 
         do {
             if let applianceToEdit {
@@ -364,14 +380,18 @@ public struct AddApplianceView: View {
                     name: trimmedName,
                     brand: applianceBrandName,
                     category: finalCategory,
+                    userEmail: navState.email,
                     powerW: powerValue,
                     quantity: quantity,
                     hoursPerDay: hoursValue,
                     usageMode: finalUsageMode,
-                    daysPerWeek: finalDaysPerWeek
+                    daysPerWeek: finalDaysPerWeek,
+                    user: currentUser
                 )
                 Task { try? await FirebaseRESTService.shared.syncAppliance(appliance: created, userEmail: navState.email) }
             }
+
+            navState.editingApplianceId = nil
 
             if let onSave {
                 onSave()

@@ -17,11 +17,10 @@ public struct ApplianceDetailView: View {
     @Query(sort: \ElectricityBill.periodEnd, order: .reverse) private var savedBills: [ElectricityBill]
     @Query(sort: \SavedBill.scannedDate, order: .reverse) private var pdfSavedBills: [SavedBill]
     @Query(sort: \Appliance.name) private var allAppliances: [Appliance]
+    @Query private var savedUsers: [User]
 
     @State private var appliance: Appliance?
     @State private var isEditing = false
-    @State private var editWattageText: String = ""
-    @State private var editHours: Double = 6.0
     @State private var showDeleteConfirmation = false
 
     public init(applianceId: UUID? = nil) {
@@ -43,15 +42,23 @@ public struct ApplianceDetailView: View {
         }
         return currencySymbol == "$" ? 0.288 : 30.0
     }
+
+    private var userAppliances: [Appliance] {
+        SwiftDataApplianceService.shared.appliances(for: navState.email, in: allAppliances)
+    }
+
+    private var currentUser: User? {
+        savedUsers.first(where: { $0.email.lowercased() == navState.email.lowercased() })
+    }
     
     // Dynamic Calibrated calculations for this appliance
     private var calibratedData: (calibratedKwh: Double, percentage: Double, totalBillKwh: Double, monthlyCost: Double) {
-        let billKwh = pdfSavedBills.first?.totalKWh ?? savedBills.first?.consumptionKwh ?? allAppliances.reduce(0.0) { $0 + $1.estimatedMonthlyKwh }
+        let billKwh = pdfSavedBills.first?.totalKWh ?? savedBills.first?.consumptionKwh ?? userAppliances.reduce(0.0) { $0 + $1.estimatedMonthlyKwh }
         
         if let app = appliance {
             let item = ApplianceCalibrationService.shared.calibrateSingleAppliance(
                 appliance: app,
-                allAppliances: allAppliances,
+                allAppliances: userAppliances,
                 targetBillKwh: billKwh
             )
             let cost = item.calibratedKwh * effectiveTariffRate
@@ -74,11 +81,7 @@ public struct ApplianceDetailView: View {
                 Spacer()
                 
                 Button(action: {
-                    if let app = appliance {
-                        editWattageText = "\(app.wattage)"
-                        editHours = app.hoursPerDay
-                        isEditing = true
-                    }
+                    if appliance != nil { isEditing = true }
                 }) {
                     Text("Edit")
                         .font(.system(size: 16, weight: .semibold))
@@ -197,11 +200,7 @@ public struct ApplianceDetailView: View {
                             Spacer()
                             
                             Button(action: {
-                                if let app = appliance {
-                                    editWattageText = "\(app.wattage)"
-                                    editHours = app.hoursPerDay
-                                    isEditing = true
-                                }
+                                if appliance != nil { isEditing = true }
                             }) {
                                 Text("Edit Specs")
                                     .font(.system(size: 14, weight: .medium))
@@ -314,78 +313,17 @@ public struct ApplianceDetailView: View {
         }
         .sheet(isPresented: $isEditing) {
             editSheetContent
-                .presentationDetents([.medium])
+                .presentationDetents([.large])
                 .presentationDragIndicator(.visible)
         }
     }
 
     private var editSheetContent: some View {
-        NavigationStack {
-            VStack(alignment: .leading, spacing: 20) {
-                Text("Edit \(appliance?.name ?? "Appliance")")
-                    .font(.system(size: 20, weight: .bold))
-                    .foregroundColor(EnergyLensTheme.textPrimary)
-                    .padding(.top, 10)
-                
-                // Wattage
-                VStack(alignment: .leading, spacing: 6) {
-                    Text("Nameplate Power (Watts)")
-                        .font(.system(size: 14, weight: .medium))
-                        .foregroundColor(EnergyLensTheme.textSecondary)
-                    
-                    TextField("Wattage (e.g. 1200)", text: $editWattageText)
-                        .keyboardType(.numberPad)
-                        .padding(14)
-                        .background(Color(red: 0.96, green: 0.97, blue: 0.98)) // Standard fallback background
-                        .cornerRadius(12)
-                        .overlay(RoundedRectangle(cornerRadius: 12).stroke(EnergyLensTheme.fieldBorder, lineWidth: 1))
-                }
-                
-                // Hours per day
-                VStack(alignment: .leading, spacing: 6) {
-                    HStack {
-                        Text("Daily Usage")
-                            .font(.system(size: 14, weight: .medium))
-                            .foregroundColor(EnergyLensTheme.textSecondary)
-                        Spacer()
-                        Text("\(String(format: "%.1f", editHours)) hours/day")
-                            .font(.system(size: 14, weight: .bold))
-                            .foregroundColor(EnergyLensTheme.accentGreen)
-                    }
-                    
-                    Slider(value: $editHours, in: 0.5...24.0, step: 0.5)
-                        .tint(EnergyLensTheme.accentGreen)
-                }
-                
-                Spacer()
-                
-                // Save button
-                GradientButton(title: "Save Changes") {
-                    saveEdits()
-                    isEditing = false
-                }
-                .padding(.bottom, 16)
-            }
-            .padding(.horizontal, 24)
-            .navigationTitle("Edit Appliance")
-            .navigationBarTitleDisplayMode(.inline)
-            .toolbar {
-                ToolbarItem(placement: .cancellationAction) {
-                    Button("Cancel") { isEditing = false }
-                }
-            }
+        AddApplianceView(appliance: appliance) {
+            isEditing = false
+            loadAppliance()
+            refreshWidgetSnapshot()
         }
-    }
-
-    private func saveEdits() {
-        guard let app = appliance else { return }
-        if let newW = Int(editWattageText), newW > 0 {
-            app.wattage = newW
-            app.powerW = newW
-        }
-        app.hoursPerDay = editHours
-        try? modelContext.save()
-        loadAppliance()
     }
 
     private func performDelete() {
@@ -395,6 +333,7 @@ public struct ApplianceDetailView: View {
         }
         do {
             try SwiftDataApplianceService.shared.deleteAppliance(app, in: modelContext)
+            refreshWidgetSnapshot(without: app.id)
             navState.selectedApplianceID = nil
             navState.selectedApplianceId = nil
             navState.navigateBack()
@@ -402,33 +341,34 @@ public struct ApplianceDetailView: View {
             print("Failed to delete appliance: \(error)")
             modelContext.delete(app)
             try? modelContext.save()
+            refreshWidgetSnapshot(without: app.id)
             navState.navigateBack()
         }
     }
 
     private func loadAppliance() {
         let targetId = applianceId ?? navState.selectedApplianceID ?? navState.selectedApplianceId
-        if let id = targetId {
-            do {
-                let predicate = #Predicate<Appliance> { item in
-                    item.id == id
-                }
-                let descriptor = FetchDescriptor<Appliance>(predicate: predicate)
-                if let found = try modelContext.fetch(descriptor).first {
-                    self.appliance = found
-                    return
-                }
-            } catch {
-                print("Failed to fetch appliance by ID: \(error)")
-            }
+        if let id = targetId,
+           let found = userAppliances.first(where: { $0.id == id }) {
+            self.appliance = found
+            return
         }
         
         // Fallback: match by navState.selectedAppliance name
-        if let match = allAppliances.first(where: { $0.name.lowercased() == navState.selectedAppliance.lowercased() }) {
+        if let match = userAppliances.first(where: { $0.name.lowercased() == navState.selectedAppliance.lowercased() }) {
             self.appliance = match
-        } else if let first = allAppliances.first {
+        } else if let first = userAppliances.first {
             self.appliance = first
         }
+    }
+
+    private func refreshWidgetSnapshot(without applianceID: UUID? = nil) {
+        let scoped = applianceID == nil ? userAppliances : userAppliances.filter { $0.id != applianceID }
+        WidgetDataStore.shared.syncFrom(
+            bills: pdfSavedBills,
+            appliances: scoped,
+            user: currentUser
+        )
     }
     
     @ViewBuilder

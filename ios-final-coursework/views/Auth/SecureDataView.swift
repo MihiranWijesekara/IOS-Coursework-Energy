@@ -4,6 +4,7 @@ import LocalAuthentication
 
 public struct SecureDataView: View {
     @EnvironmentObject var navState: AppNavigationState
+    @Environment(\.modelContext) private var modelContext
     @Query private var users: [User]
     @StateObject private var authService = AuthenticationService()
     
@@ -197,7 +198,11 @@ public struct SecureDataView: View {
     
     private func unlock() {
         navState.isAuthenticated = true
-        navState.navigate(to: .home)
+        let allAppliances = (try? modelContext.fetch(FetchDescriptor<Appliance>(sortBy: [SortDescriptor(\.name)]))) ?? []
+        let userAppliances = SwiftDataApplianceService.shared.appliances(for: navState.email, in: allAppliances)
+        let needsSetup = userAppliances.isEmpty
+        navState.isFirstTimeApplianceSetup = needsSetup
+        navState.navigate(to: needsSetup ? .appliances : .home)
     }
     
 

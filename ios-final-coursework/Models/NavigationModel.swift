@@ -120,6 +120,8 @@ public final class AppNavigationState: ObservableObject, Observable {
     // Bill Data and Simulator State
     @Published public var selectedAppliance: String = "Air Conditioner"
     @Published public var selectedApplianceId: UUID? = nil
+    @Published public var editingApplianceId: UUID? = nil
+    @Published public var isFirstTimeApplianceSetup: Bool = false
     @Published public var simulationHours: Double = 4.0
     @Published public var currentAcHours: Double = 6.0
 

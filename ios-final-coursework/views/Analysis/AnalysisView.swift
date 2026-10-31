@@ -17,14 +17,22 @@ public struct AnalysisView: View {
     
     public init() {}
     
+    private var userAppliances: [Appliance] {
+        SwiftDataApplianceService.shared.appliances(for: navState.email, in: savedAppliances)
+    }
+
+    private var currentUser: User? {
+        savedUsers.first(where: { $0.email.lowercased() == navState.email.lowercased() })
+    }
+
     private var prediction: EnergyPrediction? {
         EnergyPredictionService.shared.predictNextMonth(
             bills: savedBills,
-            appliances: savedAppliances,
-            user: savedUsers.first,
+            appliances: userAppliances,
+            user: currentUser,
             temperatureC: weatherService.currentTemperature,
             humidityPercent: weatherService.currentHumidity,
-            occupants: savedUsers.first?.occupants ?? navState.occupants
+            occupants: currentUser?.occupants ?? navState.occupants
         )
     }
     
