@@ -1,20 +1,24 @@
+//
+//  SecureDataView.swift
+//  ios-final-coursework
+//
+
 import SwiftUI
-import SwiftData
 import LocalAuthentication
 
 public struct SecureDataView: View {
     @EnvironmentObject var navState: AppNavigationState
-    @Query private var users: [User]
+    @Environment(\.horizontalSizeClass) private var horizontalSizeClass
     @StateObject private var authService = AuthenticationService()
-    
-    @AppStorage("userPasscode") private var storedPasscode: String = "123456"
+    @State private var authVM = AuthViewModel()
+
     @AppStorage("lastLoggedInEmail") private var lastLoggedInEmail: String = ""
-    
+
     @State private var isPasscodeMode = false
     @State private var enteredPasscode = ""
     @State private var passcodeError = ""
     @State private var didAttemptBiometrics = false
-    
+
     private let pinLength = 6
 
     public init() {}
@@ -34,7 +38,7 @@ public struct SecureDataView: View {
             ScrollView(showsIndicators: false) {
                 VStack(spacing: 20) {
                     headerCard
-                    
+
                     if isPasscodeMode {
                         NumberPadView(passcode: $enteredPasscode, maxDigits: pinLength) {
                             validatePasscode()
@@ -42,19 +46,20 @@ public struct SecureDataView: View {
                         .padding(.horizontal, 24)
                         .onChange(of: enteredPasscode) { _, newValue in
                             passcodeError = ""
-                            // Auto-validate as soon as the entered PIN reaches the stored PIN length
-                            if newValue.count == storedPasscode.count {
+                            if newValue.count == pinLength {
                                 validatePasscode()
                             }
                         }
                     }
-                    
+
                     actionButtons
                 }
                 .padding(.bottom, 24)
+                .frame(maxWidth: horizontalSizeClass == .regular ? 460 : .infinity)
+                .frame(maxWidth: .infinity)
             }
         }
-        .background(Color.white.ignoresSafeArea())
+        .background(EnergyLensTheme.screenBackground.ignoresSafeArea())
         .onAppear {
             loadProfileIfNeeded()
             guard !didAttemptBiometrics else { return }
@@ -66,9 +71,7 @@ public struct SecureDataView: View {
             }
         }
     }
-    
- 
-    
+
     private var headerCard: some View {
         VStack(spacing: 18) {
             ZStack {
@@ -77,27 +80,27 @@ public struct SecureDataView: View {
                     .frame(width: 84, height: 84)
 
                 Image(systemName: isPasscodeMode ? "lock.fill" : biometricIconName)
-                    .font(.system(size: 42, weight: .light))
+                    .font(.largeTitle)
                     .foregroundColor(Color(red: 0.08, green: 0.35, blue: 0.28))
             }
             .padding(.top, 8)
 
             Text(isPasscodeMode ? "Enter your passcode" : "Secure your energy\ndata")
-                .font(.system(size: 26, weight: .bold))
+                .font(.title.weight(.bold))
                 .foregroundColor(.white)
                 .multilineTextAlignment(.center)
                 .lineSpacing(2)
 
             if isPasscodeMode {
                 pinDots
-                
+
                 Text(passcodeError.isEmpty ? "Unlock EnergyLens with your passcode." : passcodeError)
-                    .font(.system(size: 14, weight: passcodeError.isEmpty ? .regular : .semibold))
+                    .font(.subheadline.weight(passcodeError.isEmpty ? .regular : .semibold))
                     .foregroundColor(passcodeError.isEmpty ? .white.opacity(0.85) : Color(red: 1.0, green: 0.82, blue: 0.80))
                     .multilineTextAlignment(.center)
             } else {
                 Text("Use \(biometricName) to unlock quickly and securely.\nYou can use your passcode instead.")
-                    .font(.system(size: 14, weight: .regular))
+                    .font(.subheadline)
                     .foregroundColor(.white.opacity(0.85))
                     .multilineTextAlignment(.center)
                     .lineSpacing(3)
@@ -111,7 +114,7 @@ public struct SecureDataView: View {
         .shadow(color: Color.black.opacity(0.12), radius: 14, x: 0, y: 8)
         .padding(.horizontal, 24)
     }
-    
+
     private var pinDots: some View {
         HStack(spacing: 14) {
             ForEach(0..<pinLength, id: \.self) { index in
@@ -122,15 +125,18 @@ public struct SecureDataView: View {
             }
         }
         .padding(.vertical, 4)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel("Passcode progress")
+        .accessibilityValue("\(enteredPasscode.count) of \(pinLength) digits entered")
     }
-    
+
     private var actionButtons: some View {
         VStack(spacing: 12) {
             if isPasscodeMode {
                 GradientButton(title: "Unlock with Passcode") {
                     validatePasscode()
                 }
-                
+
                 if authService.canUseBiometrics() {
                     OutlineButton(title: "Use \(biometricName)") {
                         attemptBiometrics()
@@ -140,17 +146,17 @@ public struct SecureDataView: View {
                 GradientButton(title: "Sign In with \(biometricName)") {
                     attemptBiometrics()
                 }
-                
+
                 OutlineButton(title: "Unlock with Passcode") {
                     switchToPasscodeMode()
                 }
             }
-            
-            Button(action: {
+
+            Button {
                 navState.navigate(to: .signIn)
-            }) {
+            } label: {
                 Text("Sign In with Email & Password")
-                    .font(.system(size: 15, weight: .semibold))
+                    .font(.subheadline.weight(.semibold))
                     .foregroundColor(EnergyLensTheme.accentGreen)
                     .frame(maxWidth: .infinity)
                     .padding(.vertical, 10)
@@ -159,59 +165,44 @@ public struct SecureDataView: View {
         .padding(.horizontal, 24)
     }
 
-    
-    private var biometricName: String {
-        authService.biometryType == .touchID ? "Touch ID" : "Face ID"
-    }
-    
-    private var biometricIconName: String {
-        authService.biometryType == .touchID ? "touchid" : "faceid"
-    }
-    
+    private var biometricName: String { authService.biometryTypeName }
+    private var biometricIconName: String { authService.biometryIconName }
+
     private func attemptBiometrics() {
         authService.authenticateWithBiometrics { success in
             if success {
                 unlock()
             } else {
-                // Unavailable, failed or cancelled: fall back to the passcode pad
                 switchToPasscodeMode()
             }
         }
     }
-    
+
     private func switchToPasscodeMode() {
         withAnimation(.easeInOut(duration: 0.25)) {
             isPasscodeMode = true
         }
     }
-    
+
     private func validatePasscode() {
         guard !enteredPasscode.isEmpty else { return }
-        if enteredPasscode == storedPasscode {
+        if authVM.verifyPasscode(enteredPasscode) {
             unlock()
         } else {
             passcodeError = "Incorrect passcode. Please try again."
             enteredPasscode = ""
         }
     }
-    
+
     private func unlock() {
+        loadProfileIfNeeded()
         navState.isAuthenticated = true
         navState.navigate(to: .home)
     }
-    
 
     private func loadProfileIfNeeded() {
         guard !lastLoggedInEmail.isEmpty,
-              navState.email.lowercased() != lastLoggedInEmail.lowercased(),
-              let user = users.first(where: { $0.email.lowercased() == lastLoggedInEmail.lowercased() }) else { return }
-        navState.firstName = user.firstName
-        navState.lastName = user.lastName
-        navState.email = user.email
-        navState.phone = user.phone ?? ""
-        navState.province = user.province ?? navState.province
-        navState.district = user.district ?? navState.district
-        navState.town = user.town ?? navState.town
+              let user = CoreDataPersistenceRepository.shared.findUser(email: lastLoggedInEmail) else { return }
+        authVM.hydrateSession(user: user, into: navState)
     }
 }
-

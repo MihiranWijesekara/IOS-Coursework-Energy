@@ -183,13 +183,11 @@ public final class ElectricityBillOCRService: Sendable {
         return groupAndOrderLines(rawFragments)
     }
 
-    /// Performs programmatic OCR using Apple's Vision framework (`VNRecognizeTextRequest`), with orientation normalization and fallback preprocessing.
+    /// Performs programmatic OCR using Apple's Vision framework (`VNRecognizeTextRequest`), with orientation normalization, cooperative cancellation, and fallback preprocessing.
     public func recognizeText(from image: UIImage) async throws -> [RecognizedTextLine] {
         try Task.checkCancellation()
 
-        // Phase 3: Convert UIImage.imageOrientation to .up so rotated camera photos & landscape screenshots are oriented correctly
         let normalizedImage = Self.normalizeImageOrientation(image)
-
         guard let cgImage = normalizedImage.cgImage else {
             throw BillOCRError.invalidImage
         }
@@ -198,10 +196,9 @@ public final class ElectricityBillOCRService: Sendable {
             throw BillOCRError.imageTooSmall
         }
 
-        return try await Task.detached(priority: .userInitiated) {
+        let worker = Task(priority: .userInitiated) { () throws -> [RecognizedTextLine] in
             try Task.checkCancellation()
 
-            // Pass 1: Original normalized image
             let pass1Lines: [RecognizedTextLine]
             do {
                 pass1Lines = try Self.runVisionRequest(on: cgImage, orientation: .up)
@@ -213,8 +210,6 @@ public final class ElectricityBillOCRService: Sendable {
 
             let pass1AvgConfidence: Float = pass1Lines.isEmpty ? 0 : (pass1Lines.reduce(0) { $0 + $1.confidence } / Float(pass1Lines.count))
             let pass1HasNumbers = pass1Lines.contains { line in line.text.contains { $0.isNumber } }
-
-            // Phase 3: Secondary CIFilter contrast/sharpen pass only if first pass yields low confidence (<0.70) or missing numeric readings
             let needsSecondaryPass = pass1Lines.isEmpty || pass1AvgConfidence < 0.70 || !pass1HasNumbers
 
             if needsSecondaryPass,
@@ -236,7 +231,13 @@ public final class ElectricityBillOCRService: Sendable {
             }
 
             return pass1Lines
-        }.value
+        }
+
+        return try await withTaskCancellationHandler {
+            try await worker.value
+        } onCancel: {
+            worker.cancel()
+        }
     }
 
     /// Groups horizontally aligned text fragments on the same visual row and orders rows top-to-bottom.
@@ -795,23 +796,29 @@ public final class ElectricityBillParser: @unchecked Sendable {
         } else {
             targetSlice = line
         }
-        let pattern = #"(?:Rs\.?|LKR|\$|£)?\s*([0-9OIlSB]{1,3}(?:,[0-9OIlSB]{3})+|[0-9OIlSB]+)\.[0-9OIlSB]{2}"#
+        let pattern = #"([\-–−]?)\s*(?:Rs\.?|LKR|\$|£)?\s*([\-–−]?)\s*([0-9OIlSB]{1,3}(?:,[0-9OIlSB]{3})+|[0-9OIlSB]+)\.[0-9OIlSB]{2}(?:\s*CR\b)?"#
         guard let matchedToken = firstCapture(in: targetSlice, pattern: pattern, group: 0) else {
             return nil
         }
+        let upperToken = matchedToken.uppercased()
+        let isNegative = upperToken.contains("-") || upperToken.contains("–") || upperToken.contains("−") || upperToken.hasSuffix("CR")
         let strippedPrefix = matchedToken
             .replacingOccurrences(of: "Rs.", with: "", options: .caseInsensitive)
             .replacingOccurrences(of: "Rs", with: "", options: .caseInsensitive)
             .replacingOccurrences(of: "LKR", with: "", options: .caseInsensitive)
+            .replacingOccurrences(of: "CR", with: "", options: .caseInsensitive)
             .replacingOccurrences(of: "$", with: "")
             .replacingOccurrences(of: "£", with: "")
             .replacingOccurrences(of: ",", with: "")
+            .replacingOccurrences(of: "-", with: "")
+            .replacingOccurrences(of: "–", with: "")
+            .replacingOccurrences(of: "−", with: "")
             .trimmingCharacters(in: .whitespacesAndNewlines)
         let (normalized, wasCleaned) = normalizeNumericToken(strippedPrefix)
         guard let decimalValue = Decimal(string: normalized, locale: Locale(identifier: "en_US_POSIX")) else {
             return nil
         }
-        return (decimalValue, wasCleaned)
+        return (isNegative ? -decimalValue : decimalValue, wasCleaned)
     }
 
     public func firstCapture(in text: String, pattern: String, group: Int) -> String? {
@@ -980,7 +987,7 @@ public final class ElectricityBillValidator: Sendable {
 }
 
 // MARK: - 6. Facade Service Integrating OCR, Parser, and Validator
-public final class BillTextRecognitionService: @unchecked Sendable {
+public final class BillTextRecognitionService: BillOCRServiceProtocol, @unchecked Sendable {
     public static let shared = BillTextRecognitionService()
 
     public let ocrService: ElectricityBillOCRService

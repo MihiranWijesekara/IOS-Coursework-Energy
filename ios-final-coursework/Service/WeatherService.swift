@@ -7,10 +7,9 @@
 
 import Foundation
 import Combine
-import SwiftData
 
 @MainActor
-public final class WeatherService: ObservableObject {
+public final class WeatherService: ObservableObject, WeatherServiceProtocol {
     public static let shared = WeatherService()
     
     // Published live weather properties

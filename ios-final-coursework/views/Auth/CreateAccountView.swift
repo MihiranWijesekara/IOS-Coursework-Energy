@@ -2,30 +2,27 @@
 //  CreateAccountView.swift
 //  ios-final-coursework
 //
-//  Created by student5 on 2026-10-16.
-//
 
 import SwiftUI
 
 public struct CreateAccountView: View {
     @EnvironmentObject var navState: AppNavigationState
-    @Environment(\.modelContext) private var modelContext
+    @Environment(\.horizontalSizeClass) private var horizontalSizeClass
+    @State private var authVM = AuthViewModel()
+    @StateObject private var locationService = LocationService.shared
 
     @State private var password: String = ""
     @State private var confirmPassword: String = ""
-    @State private var showAlert: Bool = false
-    @State private var alertMessage: String = ""
     @State private var passcodeInput: String = ""
-    
-    @AppStorage("userPasscode") private var storedPasscode: String = "123456"
+
     @AppStorage("hasRegisteredAccount") private var hasRegisteredAccount: Bool = false
     @AppStorage("lastLoggedInEmail") private var lastLoggedInEmail: String = ""
-    
-    // Sri Lankan Province, District, and Town Hierarchy Data Structure
+
+    // Sri Lankan Province, District, and Town Hierarchy (deduplicated)
     private let locationData: [String: [String: [String]]] = [
         "Western": [
             "Colombo": ["Colombo", "Dehiwala-Mount Lavinia", "Moratuwa", "Sri Jayawardenepura Kotte", "Kotte", "Kolonnawa", "Maharagama", "Kesbewa", "Ratmalana", "Homagama", "Kaduwela"],
-            "Gampaha": ["Gampaha", "Negombo", "Katunayake", "Ja-Ela", "Wattala", "Gampaha", "Minuwangoda", "Kadawatha", "Kiribathgoda"],
+            "Gampaha": ["Gampaha", "Negombo", "Katunayake", "Ja-Ela", "Wattala", "Minuwangoda", "Kadawatha", "Kiribathgoda"],
             "Kalutara": ["Kalutara", "Panadura", "Horana", "Beruwala", "Aluthgama", "Matugama"]
         ],
         "Central": [
@@ -67,82 +64,92 @@ public struct CreateAccountView: View {
             "Kegalle": ["Kegalle", "Mawanella", "Warakapola", "Rambukkana"]
         ]
     ]
-    
-    // Computed list of available provinces
-    private var provinces: [String] {
-        Array(locationData.keys).sorted()
-    }
-    
-    // Computed list of districts based on selected province
+
+    private var provinces: [String] { Array(locationData.keys).sorted() }
     private var districts: [String] {
-        guard let provinceDistricts = locationData[navState.province] else { return [] }
-        return Array(provinceDistricts.keys).sorted()
+        guard let pd = locationData[navState.province] else { return [] }
+        return Array(pd.keys).sorted()
     }
-    
-    // Computed list of towns based on selected province and district
     private var towns: [String] {
-        guard let provinceDistricts = locationData[navState.province],
-              let districtTowns = provinceDistricts[navState.district] else { return [] }
-        return districtTowns.sorted()
+        guard let pd = locationData[navState.province], let dt = pd[navState.district] else { return [] }
+        return dt.sorted()
     }
-    
+
     public init() {}
-    
+
     public var body: some View {
         ScrollView(showsIndicators: false) {
             VStack(alignment: .leading, spacing: 0) {
-                // Top Navigation Back
                 CustomBackButton(title: "Sign In") {
                     navState.navigate(to: .signIn)
                 }
                 .padding(.top, 12)
                 .padding(.bottom, 20)
-                
-                // Headings
+
                 Text("Create Account")
-                    .font(.system(size: 30, weight: .bold))
+                    .font(.largeTitle.weight(.bold))
                     .foregroundColor(EnergyLensTheme.textPrimary)
                     .padding(.bottom, 6)
-                
+
                 Text("Your household. Your energy, understood.")
-                    .font(.system(size: 15, weight: .regular))
+                    .font(.subheadline)
                     .foregroundColor(EnergyLensTheme.textSecondary)
                     .padding(.bottom, 26)
-                
-                // Section: Identity
+
                 sectionHeader("Identity")
-                
+
                 VStack(spacing: 16) {
                     labeledInputField(label: "First Name", text: $navState.firstName)
                     labeledInputField(label: "Last Name", text: $navState.lastName)
-                    labeledInputField(label: "Email", text: $navState.email)
-                    labeledInputField(label: "Phone Number", text: $navState.phone)
+                    labeledInputField(label: "Email", text: $navState.email, keyboard: .emailAddress)
+                    labeledInputField(label: "Phone Number", text: $navState.phone, keyboard: .phonePad)
 
-                    // Household Occupants Stepper (1 to 12)
                     HStack {
                         VStack(alignment: .leading, spacing: 3) {
                             Text("Household Occupants (Family Size)")
-                                .font(.system(size: 13, weight: .regular))
+                                .font(.caption)
                                 .foregroundColor(EnergyLensTheme.textSecondary)
                             Text("\(navState.occupants) \(navState.occupants == 1 ? "person" : "people")")
-                                .font(.system(size: 16, weight: .semibold))
+                                .font(.body.weight(.semibold))
                                 .foregroundColor(EnergyLensTheme.textPrimary)
                         }
                         Spacer()
                         Stepper("", value: $navState.occupants, in: 1...12)
                             .labelsHidden()
+                            .accessibilityLabel("Household Occupants")
+                            .accessibilityValue("\(navState.occupants)")
                     }
                     .padding(.vertical, 2)
                     Divider().background(EnergyLensTheme.fieldBorder)
                 }
                 .padding(.bottom, 24)
-                
-                // Section: Location
-                sectionHeader("Location")
-                
+
+                HStack {
+                    sectionHeader("Location")
+                    Spacer()
+                    Button {
+                        Task {
+                            if let town = await locationService.requestCurrentTown(), !town.isEmpty {
+                                navState.town = town
+                            }
+                        }
+                    } label: {
+                        HStack(spacing: 4) {
+                            if locationService.isLocating {
+                                ProgressView().scaleEffect(0.75)
+                            } else {
+                                Image(systemName: "location.fill")
+                            }
+                            Text("Detect Town (GPS)")
+                        }
+                        .font(.caption.weight(.semibold))
+                        .foregroundColor(EnergyLensTheme.accentGreen)
+                    }
+                    .accessibilityLabel("Detect current town using GPS")
+                }
+
                 VStack(spacing: 16) {
                     dropdownField(label: "Province", selection: $navState.province, options: provinces) { newProvince in
-                        // Auto-select the first available district and town when province changes
                         if let firstDistrict = locationData[newProvince]?.keys.sorted().first {
                             navState.district = firstDistrict
                             if let firstTown = locationData[newProvince]?[firstDistrict]?.sorted().first {
@@ -150,145 +157,85 @@ public struct CreateAccountView: View {
                             }
                         }
                     }
-                    
+
                     dropdownField(label: "District", selection: $navState.district, options: districts) { newDistrict in
-                        // Auto-select the first available town when district changes
                         if let firstTown = locationData[navState.province]?[newDistrict]?.sorted().first {
                             navState.town = firstTown
                         }
                     }
-                    
+
                     dropdownField(label: "Town", selection: $navState.town, options: towns) { _ in }
                 }
                 .padding(.bottom, 24)
-                
-                // Section: Security
+
                 sectionHeader("Security")
-                
+
                 VStack(spacing: 16) {
                     secureInputField(label: "Password", text: $password)
                     secureInputField(label: "Confirm Password", text: $confirmPassword)
-                    
-                    // Optional numeric passcode used to unlock the app when Face ID / Touch ID is unavailable
+
                     VStack(alignment: .leading, spacing: 3) {
                         Text("Passcode (optional, 4–6 digits)")
-                            .font(.system(size: 13, weight: .regular))
+                            .font(.caption)
                             .foregroundColor(EnergyLensTheme.textSecondary)
-                        
+
                         SecureField("Passcode (default 123456)", text: $passcodeInput)
                             .keyboardType(.numberPad)
-                            .font(.system(size: 16, weight: .regular))
+                            .font(.body)
                             .foregroundColor(EnergyLensTheme.textPrimary)
                             .padding(.bottom, 4)
                             .onChange(of: passcodeInput) { _, newValue in
                                 let digits = String(newValue.filter { $0.isASCII && $0.isNumber }.prefix(6))
                                 if digits != newValue { passcodeInput = digits }
                             }
-                        
-                        Divider()
-                            .background(EnergyLensTheme.fieldBorder)
+
+                        Divider().background(EnergyLensTheme.fieldBorder)
                     }
                 }
                 .padding(.bottom, 8)
-                
-                Text("Use at least 8 characters for your password. Leave the passcode blank to use 123456.")
-                    .font(.system(size: 13, weight: .regular))
+
+                Text("Use at least 8 characters for your password. Your passcode is stored securely in Keychain.")
+                    .font(.caption)
                     .foregroundColor(EnergyLensTheme.textSecondary)
                     .padding(.bottom, 28)
-                
-                GradientButton(title: "Create Account") {
-                    let trimmedEmail = navState.email.trimmingCharacters(in: .whitespacesAndNewlines)
-                    let trimmedFirst = navState.firstName.trimmingCharacters(in: .whitespacesAndNewlines)
-                    let trimmedLast = navState.lastName.trimmingCharacters(in: .whitespacesAndNewlines)
 
-                    if trimmedFirst.isEmpty || trimmedLast.isEmpty || trimmedEmail.isEmpty {
-                        alertMessage = "Please fill in your first name, last name, and email."
-                        showAlert = true
-                        return
-                    }
-
-                    if password.count < 8 {
-                        alertMessage = "Password must be at least 8 characters long."
-                        showAlert = true
-                        return
-                    }
-
-                    if password != confirmPassword {
-                        alertMessage = "Passwords do not match. Please re-enter them."
-                        showAlert = true
-                        return
-                    }
-
-                    if !passcodeInput.isEmpty && !(4...6).contains(passcodeInput.count) {
-                        alertMessage = "Passcode must be 4 to 6 digits, or leave it blank to use 123456."
-                        showAlert = true
-                        return
-                    }
-
-                    if SwiftDataUserService.shared.userExists(context: modelContext, email: trimmedEmail) {
-                        alertMessage = "An account with this email already exists."
-                        showAlert = true
-                        return
-                    }
-
-                    do {
-                        let savedUser = try SwiftDataUserService.shared.createUser(
-                            context: modelContext,
-                            firstName: trimmedFirst,
-                            lastName: trimmedLast,
-                            email: trimmedEmail,
-                            phone: navState.phone.isEmpty ? nil : navState.phone,
-                            province: navState.province.isEmpty ? nil : navState.province,
-                            district: navState.district.isEmpty ? nil : navState.district,
-                            town: navState.town.isEmpty ? nil : navState.town,
+                GradientButton(title: authVM.isBusy ? "Creating Account..." : "Create Account") {
+                    Task {
+                        let success = await authVM.registerAccount(
+                            firstName: navState.firstName,
+                            lastName: navState.lastName,
+                            email: navState.email,
+                            phone: navState.phone,
+                            province: navState.province,
+                            district: navState.district,
+                            town: navState.town,
                             occupants: navState.occupants,
-                            password: password
+                            password: password,
+                            confirmPassword: confirmPassword,
+                            passcodeInput: passcodeInput,
+                            navState: navState
                         )
-
-                        navState.firstName = savedUser.firstName
-                        navState.lastName = savedUser.lastName
-                        navState.email = savedUser.email
-                        navState.phone = savedUser.phone ?? ""
-                        navState.province = savedUser.province ?? ""
-                        navState.district = savedUser.district ?? ""
-                        navState.town = savedUser.town ?? ""
-                        navState.occupants = savedUser.occupants
-                        
-                        // Remember the registration and the unlock passcode on this device
-                        storedPasscode = passcodeInput.isEmpty ? "123456" : passcodeInput
-                        hasRegisteredAccount = true
-                        lastLoggedInEmail = savedUser.email
-                        try? SwiftDataApplianceService.shared.seedIfNeeded(context: modelContext)
-                        
-                        // Sync the new account to Firebase (Auth + Firestore profile)
-                        let registeredPassword = password
-                        Task {
-                            try? await FirebaseRESTService.shared.signUp(email: trimmedEmail, password: registeredPassword)
-                            try? await FirebaseRESTService.shared.syncUserProfile(user: savedUser)
+                        if success {
+                            hasRegisteredAccount = true
+                            lastLoggedInEmail = navState.email
+                            navState.navigate(to: .home)
                         }
-                        
-                        // First-time registration goes straight to Home
-                        navState.isAuthenticated = true
-                        navState.navigate(to: .home)
-                    } catch {
-                        alertMessage = "Unable to save the account. Please try again."
-                        showAlert = true
                     }
                 }
+                .disabled(authVM.isBusy)
                 .padding(.bottom, 16)
-                
-                // Sign In Footer Link
+
                 HStack {
                     Spacer()
                     Text("Already have an account? ")
-                        .font(.system(size: 14, weight: .regular))
+                        .font(.subheadline)
                         .foregroundColor(EnergyLensTheme.textSecondary)
-                    
-                    Button(action: {
+
+                    Button {
                         navState.navigate(to: .signIn)
-                    }) {
+                    } label: {
                         Text("Sign In")
-                            .font(.system(size: 14, weight: .semibold))
+                            .font(.subheadline.weight(.semibold))
                             .foregroundColor(EnergyLensTheme.accentGreen)
                     }
                     Spacer()
@@ -296,37 +243,41 @@ public struct CreateAccountView: View {
                 .padding(.bottom, 32)
             }
             .padding(.horizontal, 24)
+            .frame(maxWidth: horizontalSizeClass == .regular ? 460 : .infinity)
+            .frame(maxWidth: .infinity)
         }
-        .background(Color.white.ignoresSafeArea())
-        .alert("Create account", isPresented: $showAlert) {
+        .background(EnergyLensTheme.screenBackground.ignoresSafeArea())
+        .alert("Create Account", isPresented: $authVM.showAlert) {
             Button("OK", role: .cancel) {}
         } message: {
-            Text(alertMessage)
+            Text(authVM.alertMessage)
         }
     }
-    
+
     @ViewBuilder
     private func sectionHeader(_ title: String) -> some View {
         Text(title)
-            .font(.system(size: 13, weight: .regular))
+            .font(.caption.weight(.semibold))
             .foregroundColor(EnergyLensTheme.textSecondary)
             .padding(.bottom, 8)
     }
-    
+
     @ViewBuilder
-    private func labeledInputField(label: String, text: Binding<String>) -> some View {
+    private func labeledInputField(label: String, text: Binding<String>, keyboard: UIKeyboardType = .default) -> some View {
         VStack(alignment: .leading, spacing: 3) {
             Text(label)
-                .font(.system(size: 13, weight: .regular))
+                .font(.caption)
                 .foregroundColor(EnergyLensTheme.textSecondary)
 
             TextField(label, text: text)
-                .font(.system(size: 16, weight: .regular))
+                .keyboardType(keyboard)
+                .textInputAutocapitalization(keyboard == .emailAddress ? .never : .words)
+                .autocorrectionDisabled(keyboard == .emailAddress)
+                .font(.body)
                 .foregroundColor(EnergyLensTheme.textPrimary)
                 .padding(.bottom, 4)
 
-            Divider()
-                .background(EnergyLensTheme.fieldBorder)
+            Divider().background(EnergyLensTheme.fieldBorder)
         }
     }
 
@@ -334,9 +285,9 @@ public struct CreateAccountView: View {
     private func dropdownField(label: String, selection: Binding<String>, options: [String], onChange: @escaping (String) -> Void) -> some View {
         VStack(alignment: .leading, spacing: 3) {
             Text(label)
-                .font(.system(size: 13, weight: .regular))
+                .font(.caption)
                 .foregroundColor(EnergyLensTheme.textSecondary)
-             
+
             Menu {
                 ForEach(options, id: \.self) { option in
                     Button(option) {
@@ -347,35 +298,34 @@ public struct CreateAccountView: View {
             } label: {
                 HStack {
                     Text(selection.wrappedValue.isEmpty ? "Select \(label)" : selection.wrappedValue)
-                        .font(.system(size: 16, weight: .regular))
+                        .font(.body)
                         .foregroundColor(selection.wrappedValue.isEmpty ? EnergyLensTheme.textSecondary : EnergyLensTheme.textPrimary)
                     Spacer()
                     Image(systemName: "chevron.down")
-                        .font(.system(size: 13, weight: .medium))
+                        .font(.caption.weight(.medium))
                         .foregroundColor(EnergyLensTheme.textSecondary)
                 }
                 .padding(.bottom, 4)
             }
-             
-            Divider()
-                .background(EnergyLensTheme.fieldBorder)
+            .accessibilityLabel("\(label), \(selection.wrappedValue)")
+
+            Divider().background(EnergyLensTheme.fieldBorder)
         }
     }
-    
+
     @ViewBuilder
     private func secureInputField(label: String, text: Binding<String>) -> some View {
         VStack(alignment: .leading, spacing: 3) {
             Text(label)
-                .font(.system(size: 13, weight: .regular))
+                .font(.caption)
                 .foregroundColor(EnergyLensTheme.textSecondary)
-             
+
             SecureField(label, text: text)
-                .font(.system(size: 16, weight: .regular))
+                .font(.body)
                 .foregroundColor(EnergyLensTheme.textPrimary)
                 .padding(.bottom, 4)
-             
-            Divider()
-                .background(EnergyLensTheme.fieldBorder)
+
+            Divider().background(EnergyLensTheme.fieldBorder)
         }
     }
 }

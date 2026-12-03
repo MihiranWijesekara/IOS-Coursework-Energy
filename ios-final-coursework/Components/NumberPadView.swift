@@ -2,8 +2,6 @@
 //  NumberPadView.swift
 //  ios-final-coursework
 //
-//  Created by student5 on 2026-10-16.
-//
 
 import SwiftUI
 
@@ -11,20 +9,20 @@ public struct NumberPadView: View {
     @Binding public var passcode: String
     public let maxDigits: Int
     public let onConfirm: () -> Void
-    
+
     public init(passcode: Binding<String>, maxDigits: Int = 6, onConfirm: @escaping () -> Void) {
         self._passcode = passcode
         self.maxDigits = maxDigits
         self.onConfirm = onConfirm
     }
-    
+
     private let keypadRows = [
         ["1", "2", "3"],
         ["4", "5", "6"],
         ["7", "8", "9"],
         ["delete", "0", "OK"]
     ]
-    
+
     public var body: some View {
         VStack(spacing: 12) {
             ForEach(keypadRows, id: \.self) { row in
@@ -36,38 +34,40 @@ public struct NumberPadView: View {
             }
         }
     }
-    
+
     @ViewBuilder
     private func keyButton(for key: String) -> some View {
-        Button(action: {
+        Button {
             handleKeyPress(key)
-        }) {
+        } label: {
             Group {
                 if key == "delete" {
                     Image(systemName: "delete.left")
-                        .font(.system(size: 20, weight: .regular))
+                        .font(.title3)
                         .foregroundColor(EnergyLensTheme.textPrimary)
                 } else if key == "OK" {
                     Text("OK")
-                        .font(.system(size: 18, weight: .semibold))
+                        .font(.headline.weight(.semibold))
                         .foregroundColor(EnergyLensTheme.textPrimary)
                 } else {
                     Text(key)
-                        .font(.system(size: 26, weight: .regular))
+                        .font(.title.weight(.regular))
                         .foregroundColor(EnergyLensTheme.textPrimary)
                 }
             }
             .frame(maxWidth: .infinity)
             .frame(height: 60)
-            .background(Color.white)
+            .background(EnergyLensTheme.cardBackground)
             .cornerRadius(14)
             .overlay(
                 RoundedRectangle(cornerRadius: 14)
                     .stroke(EnergyLensTheme.borderSubtle, lineWidth: 1.2)
             )
         }
+        .accessibilityLabel(key == "delete" ? "Delete digit" : (key == "OK" ? "Confirm passcode" : key))
+        .sensoryFeedback(.impact(flexibility: .soft), trigger: passcode.count)
     }
-    
+
     private func handleKeyPress(_ key: String) {
         switch key {
         case "delete":
@@ -79,9 +79,6 @@ public struct NumberPadView: View {
         default:
             if passcode.count < maxDigits {
                 passcode.append(key)
-                if passcode.count == maxDigits {
-                    // Automatically trigger or wait for OK
-                }
             }
         }
     }

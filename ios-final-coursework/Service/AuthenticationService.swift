@@ -10,9 +10,18 @@ import Foundation
 import LocalAuthentication
 import Combine
 
-public final class AuthenticationService: ObservableObject {
+@MainActor
+public final class AuthenticationService: ObservableObject, BiometricAuthProtocol {
     @Published public var biometryType: LABiometryType = .none
     @Published public var biometryError: String?
+
+    public var biometryTypeName: String {
+        biometryType == .touchID ? "Touch ID" : "Face ID"
+    }
+
+    public var biometryIconName: String {
+        biometryType == .touchID ? "touchid" : "faceid"
+    }
     
     public init() {
         checkBiometrySupport()

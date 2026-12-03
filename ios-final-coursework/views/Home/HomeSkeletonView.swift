@@ -161,7 +161,7 @@ public struct HomeSkeletonView: View {
                         }
                         .padding(.vertical, 16)
                         .padding(.horizontal, 16)
-                        .background(Color.white)
+                        .background(EnergyLensTheme.cardBackground)
                         .cornerRadius(16)
                         .overlay(
                             RoundedRectangle(cornerRadius: 16)

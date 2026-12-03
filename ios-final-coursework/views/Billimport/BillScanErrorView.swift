@@ -148,6 +148,6 @@ public struct BillScanErrorView: View {
                 .padding(.horizontal, 24)
             }
         }
-        .background(Color.white.ignoresSafeArea())
+        .background(EnergyLensTheme.screenBackground.ignoresSafeArea())
     }
 }

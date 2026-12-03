@@ -1,148 +1,135 @@
+//
+//  SignInView.swift
+//  ios-final-coursework
+//
+
 import SwiftUI
 
 public struct SignInView: View {
     @EnvironmentObject var navState: AppNavigationState
-    @Environment(\.modelContext) private var modelContext
+    @Environment(\.horizontalSizeClass) private var horizontalSizeClass
+    @State private var authVM = AuthViewModel()
+
     @AppStorage("hasRegisteredAccount") private var hasRegisteredAccount: Bool = false
     @AppStorage("lastLoggedInEmail") private var lastLoggedInEmail: String = ""
     @State private var email: String = ""
     @State private var password: String = ""
-    @State private var showAlert: Bool = false
-    @State private var alertMessage: String = ""
-    
+
     public init() {}
-    
+
     public var body: some View {
-        VStack(alignment: .leading, spacing: 0) {
-            // Top Navigation
-            CustomBackButton(title: "Welcome") {
-                navState.navigate(to: .splash)
-            }
-            .padding(.top, 12)
-            .padding(.bottom, 24)
-            
-            // Heading & Subtitle
-            Text("Sign In")
-                .font(.system(size: 30, weight: .bold))
-                .foregroundColor(EnergyLensTheme.textPrimary)
-                .padding(.bottom, 8)
-            
-            Text("Access your EnergyLens account to monitor your energy usage and insights.")
-                .font(.system(size: 15, weight: .regular))
-                .foregroundColor(EnergyLensTheme.textSecondary)
-                .lineSpacing(2)
-                .padding(.bottom, 36)
-            
-            // Email Input
-            VStack(alignment: .leading, spacing: 3) {
-                Text("Email")
-                    .font(.system(size: 13, weight: .regular))
-                    .foregroundColor(EnergyLensTheme.textSecondary)
-                
-                TextField("Email", text: $email)
-                    .font(.system(size: 16, weight: .regular))
-                    .foregroundColor(EnergyLensTheme.textPrimary)
-                    .padding(.bottom, 4)
-                
-                Divider()
-                    .background(EnergyLensTheme.fieldBorder)
-            }
-            .padding(.bottom, 24)
-            
-            // Password Input
-            VStack(alignment: .leading, spacing: 3) {
-                Text("Password")
-                    .font(.system(size: 13, weight: .regular))
-                    .foregroundColor(EnergyLensTheme.textSecondary)
-                
-                SecureField("Password", text: $password)
-                    .font(.system(size: 16, weight: .regular))
-                    .foregroundColor(EnergyLensTheme.textPrimary)
-                    .padding(.bottom, 4)
-                
-                Divider()
-                    .background(EnergyLensTheme.fieldBorder)
-            }
-            .padding(.bottom, 12)
-            
-            // Forgot Password Link
-            HStack {
-                Spacer()
-                Button(action: {}) {
-                    Text("Forgot Password?")
-                        .font(.system(size: 14, weight: .medium))
-                        .foregroundColor(EnergyLensTheme.accentGreen)
+        ScrollView(showsIndicators: false) {
+            VStack(alignment: .leading, spacing: 0) {
+                CustomBackButton(title: "Welcome") {
+                    navState.navigate(to: .splash)
                 }
-            }
-            
-            Spacer()
-            
-            // Create Account Link
-            HStack {
-                Spacer()
-                Text("Don't have an account? ")
-                    .font(.system(size: 14, weight: .regular))
-                    .foregroundColor(EnergyLensTheme.textSecondary)
-                
-                Button(action: {
-                    navState.navigate(to: .createAccount)
-                }) {
-                    Text("Create Account")
-                        .font(.system(size: 14, weight: .semibold))
-                        .foregroundColor(EnergyLensTheme.accentGreen)
-                }
-                Spacer()
-            }
-            .padding(.bottom, 18)
-            
-            // Action Buttons
-            VStack(spacing: 12) {
-                GradientButton(title: "Sign In") {
-                    let trimmedEmail = email.trimmingCharacters(in: .whitespacesAndNewlines)
-                    if trimmedEmail.isEmpty || password.isEmpty {
-                        alertMessage = "Please enter your email and password."
-                        showAlert = true
-                        return
-                    }
+                .padding(.top, 12)
+                .padding(.bottom, 24)
 
-                    if let user = SwiftDataUserService.shared.login(context: modelContext, email: trimmedEmail, password: password) {
-                        navState.firstName = user.firstName
-                        navState.lastName = user.lastName
-                        navState.email = user.email
-                        navState.phone = user.phone ?? ""
-                        navState.province = user.province ?? navState.province
-                        navState.district = user.district ?? navState.district
-                        navState.town = user.town ?? navState.town
-                        navState.isAuthenticated = true
-                        hasRegisteredAccount = true
-                        lastLoggedInEmail = user.email
-                        
-                        // Sign in to Firebase Auth in the background
-                        let enteredPassword = password
-                        Task { _ = try? await FirebaseRESTService.shared.signIn(email: trimmedEmail, password: enteredPassword) }
-                        navState.navigate(to: .home)
-                    } else {
-                        alertMessage = "Invalid email or password. Please try again."
-                        showAlert = true
+                Text("Sign In")
+                    .font(.largeTitle.weight(.bold))
+                    .foregroundColor(EnergyLensTheme.textPrimary)
+                    .padding(.bottom, 8)
+
+                Text("Access your EnergyLens account to monitor your energy usage and insights.")
+                    .font(.subheadline)
+                    .foregroundColor(EnergyLensTheme.textSecondary)
+                    .lineSpacing(2)
+                    .padding(.bottom, 36)
+
+                VStack(alignment: .leading, spacing: 3) {
+                    Text("Email")
+                        .font(.caption)
+                        .foregroundColor(EnergyLensTheme.textSecondary)
+
+                    TextField("Email", text: $email)
+                        .keyboardType(.emailAddress)
+                        .textInputAutocapitalization(.never)
+                        .autocorrectionDisabled()
+                        .font(.body)
+                        .foregroundColor(EnergyLensTheme.textPrimary)
+                        .padding(.bottom, 4)
+
+                    Divider().background(EnergyLensTheme.fieldBorder)
+                }
+                .padding(.bottom, 24)
+
+                VStack(alignment: .leading, spacing: 3) {
+                    Text("Password")
+                        .font(.caption)
+                        .foregroundColor(EnergyLensTheme.textSecondary)
+
+                    SecureField("Password", text: $password)
+                        .font(.body)
+                        .foregroundColor(EnergyLensTheme.textPrimary)
+                        .padding(.bottom, 4)
+
+                    Divider().background(EnergyLensTheme.fieldBorder)
+                }
+                .padding(.bottom, 12)
+
+                HStack {
+                    Spacer()
+                    Button {
+                        Task { await authVM.sendPasswordReset(email: email) }
+                    } label: {
+                        Text("Forgot Password?")
+                            .font(.subheadline.weight(.medium))
+                            .foregroundColor(EnergyLensTheme.accentGreen)
+                    }
+                    .accessibilityLabel("Forgot Password")
+                    .accessibilityHint("Sends a password reset email via Firebase Auth")
+                }
+                .padding(.bottom, 32)
+
+                HStack {
+                    Spacer()
+                    Text("Don't have an account? ")
+                        .font(.subheadline)
+                        .foregroundColor(EnergyLensTheme.textSecondary)
+
+                    Button {
+                        navState.navigate(to: .createAccount)
+                    } label: {
+                        Text("Create Account")
+                            .font(.subheadline.weight(.semibold))
+                            .foregroundColor(EnergyLensTheme.accentGreen)
+                    }
+                    Spacer()
+                }
+                .padding(.bottom, 18)
+
+                VStack(spacing: 12) {
+                    GradientButton(title: authVM.isBusy ? "Signing In..." : "Sign In") {
+                        Task {
+                            let success = await authVM.signIn(email: email, password: password, navState: navState)
+                            if success {
+                                hasRegisteredAccount = true
+                                lastLoggedInEmail = navState.email
+                                navState.navigate(to: .home)
+                            }
+                        }
+                    }
+                    .disabled(authVM.isBusy)
+
+                    OutlineButton(title: "Sign In with Face ID") {
+                        navState.navigate(to: .secureData)
                     }
                 }
-
-                OutlineButton(title: "Sign In with Face ID") {
-                    navState.navigate(to: .secureData)
-                }
+                .padding(.bottom, 24)
             }
-            .padding(.bottom, 24)
+            .padding(.horizontal, 24)
+            .frame(maxWidth: horizontalSizeClass == .regular ? 460 : .infinity)
+            .frame(maxWidth: .infinity)
         }
-        .padding(.horizontal, 24)
-        .background(Color.white.ignoresSafeArea())
+        .background(EnergyLensTheme.screenBackground.ignoresSafeArea())
         .onAppear {
             if email.isEmpty { email = lastLoggedInEmail }
         }
-        .alert("Sign in", isPresented: $showAlert) {
+        .alert("Sign In", isPresented: $authVM.showAlert) {
             Button("OK", role: .cancel) {}
         } message: {
-            Text(alertMessage)
+            Text(authVM.alertMessage)
         }
     }
 }
-

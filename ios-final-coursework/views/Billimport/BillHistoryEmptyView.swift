@@ -74,6 +74,6 @@ public struct BillHistoryEmptyView: View {
                 .padding(.horizontal, 24)
             }
         }
-        .background(Color.white.ignoresSafeArea())
+        .background(EnergyLensTheme.screenBackground.ignoresSafeArea())
     }
 }

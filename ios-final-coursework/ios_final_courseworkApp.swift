@@ -6,28 +6,21 @@
 //
 
 import SwiftUI
-import SwiftData
+import CoreData
 
 @main
 struct ios_final_courseworkApp: App {
+    private let coreDataStack = CoreDataStack.shared
+
     init() {
         NotificationManager.shared.configure()
         NotificationManager.shared.requestAuthorization()
     }
-    
+
     var body: some Scene {
         WindowGroup {
             ContentView()
+                .environment(\.managedObjectContext, coreDataStack.viewContext)
         }
-        .modelContainer(for: [
-            User.self,
-            Appliance.self,
-            ElectricityBill.self,
-            SavedBill.self,
-            Prediction.self,
-            WeatherData.self,
-            SavingsScenario.self
-        ])
     }
 }
- 

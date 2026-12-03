@@ -75,9 +75,7 @@ public final class WidgetDataStore: @unchecked Sendable {
 
     public func saveSnapshot(_ snapshot: EnergyWidgetSnapshot) {
         if let data = try? JSONEncoder().encode(snapshot) {
-            // 1. Write to App Group container for Widget Extension
             appGroupDefaults?.set(data, forKey: Self.snapshotKey)
-            // 2. Mirror to standard UserDefaults so it works in Simulator without paid provisioning
             UserDefaults.standard.set(data, forKey: Self.snapshotKey)
         }
 
@@ -86,32 +84,38 @@ public final class WidgetDataStore: @unchecked Sendable {
         #endif
     }
 
+    public func clearSnapshot() {
+        appGroupDefaults?.removeObject(forKey: Self.snapshotKey)
+        UserDefaults.standard.removeObject(forKey: Self.snapshotKey)
+        #if canImport(WidgetKit)
+        WidgetCenter.shared.reloadAllTimelines()
+        #endif
+    }
+
     public func loadSnapshot() -> EnergyWidgetSnapshot {
-        // Priority 1: App Group
         if let data = appGroupDefaults?.data(forKey: Self.snapshotKey),
            let snapshot = try? JSONDecoder().decode(EnergyWidgetSnapshot.self, from: data) {
             return snapshot
         }
-        // Priority 2: Standard defaults (Simulator fallback)
         if let data = UserDefaults.standard.data(forKey: Self.snapshotKey),
            let snapshot = try? JSONDecoder().decode(EnergyWidgetSnapshot.self, from: data) {
             return snapshot
         }
-        // Priority 3: Built-in coursework sample
         return .sample
     }
 
-    /// Convenience method to sync latest snapshot from SwiftData models and prediction engine
+    /// Syncs latest snapshot from Core Data domain models and Core ML prediction engine.
     public func syncFrom(
-        bills: [SavedBill],
-        appliances: [Appliance] = [],
-        user: User? = nil,
+        bills: [BillRecord],
+        appliances: [ApplianceRecord] = [],
+        user: UserRecord? = nil,
         temperatureC: Double? = nil,
         humidityPercent: Double? = nil
     ) {
-        let latestBill = bills.sorted { $0.actualBillingDate > $1.actualBillingDate }.first
-        let prediction = EnergyPredictionService.shared.predictNextMonth(
-            bills: bills,
+        let sorted = bills.sorted { $0.actualBillingDate > $1.actualBillingDate }
+        let latestBill = sorted.first
+        let prediction = EnergyPredictionService.shared.predictNextMonthSync(
+            bills: sorted,
             appliances: appliances,
             user: user,
             temperatureC: temperatureC,
@@ -123,18 +127,12 @@ public final class WidgetDataStore: @unchecked Sendable {
         if let b = latestBill, !b.billingMonth.isEmpty {
             month = b.billingMonth.uppercased()
         } else {
-            month = "SEPTEMBER 2026"
+            month = "NO BILLS"
         }
 
-        let kwh = latestBill?.totalKWh ?? 78.0
-        let amount: Double
-        if let b = latestBill {
-            amount = b.monthlyBill > 0 ? b.monthlyBill : b.totalAmount
-        } else {
-            amount = 1628.72
-        }
-
-        let cur = (latestBill?.currency.uppercased() == "USD" || latestBill?.currency == "$") ? "$" : (prediction?.currency ?? "Rs.")
+        let kwh = latestBill?.totalKWh ?? 0.0
+        let amount = latestBill?.effectiveMonthlyAmount ?? 0.0
+        let cur = latestBill?.currencySymbol ?? (prediction?.currency ?? "Rs.")
         let nextKWh = prediction?.predictedKWh ?? 0
         let nextCost = prediction?.predictedCost ?? 0
         let coreML = prediction?.usedCoreML ?? false

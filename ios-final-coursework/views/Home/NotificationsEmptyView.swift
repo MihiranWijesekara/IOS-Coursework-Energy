@@ -80,6 +80,6 @@ public struct NotificationsEmptyView: View {
                 .padding(.horizontal, 24)
             }
         }
-        .background(Color.white.ignoresSafeArea())
+        .background(EnergyLensTheme.screenBackground.ignoresSafeArea())
     }
 }

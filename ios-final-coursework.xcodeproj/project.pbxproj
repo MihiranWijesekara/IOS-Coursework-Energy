@@ -6,8 +6,45 @@
 	objectVersion = 77;
 	objects = {
 
+/* Begin PBXBuildFile section */
+		AA0000013082171C00352341 /* EnergyLensWidgetExtension.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = AA0000023082171C00352341 /* EnergyLensWidgetExtension.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+/* End PBXBuildFile section */
+
+/* Begin PBXContainerItemProxy section */
+		AA0000033082171C00352341 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = EFE74B6B3082171C00352341 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = AA0000103082171C00352341;
+			remoteInfo = EnergyLensWidgetExtension;
+		};
+		BB0000033082171C00352341 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = EFE74B6B3082171C00352341 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = EFE74B723082171C00352341;
+			remoteInfo = "ios-final-coursework";
+		};
+/* End PBXContainerItemProxy section */
+
+/* Begin PBXCopyFilesBuildPhase section */
+		AA0000043082171C00352341 /* Embed Foundation Extensions */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = "";
+			dstSubfolderSpec = 13;
+			files = (
+				AA0000013082171C00352341 /* EnergyLensWidgetExtension.appex in Embed Foundation Extensions */,
+			);
+			name = "Embed Foundation Extensions";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXCopyFilesBuildPhase section */
+
 /* Begin PBXFileReference section */
 		EFE74B733082171C00352341 /* ios-final-coursework.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = "ios-final-coursework.app"; sourceTree = BUILT_PRODUCTS_DIR; };
+		AA0000023082171C00352341 /* EnergyLensWidgetExtension.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = EnergyLensWidgetExtension.appex; sourceTree = BUILT_PRODUCTS_DIR; };
+		BB0000023082171C00352341 /* ios-final-courseworkTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = "ios-final-courseworkTests.xctest"; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedRootGroup section */
@@ -16,10 +53,34 @@
 			path = "ios-final-coursework";
 			sourceTree = "<group>";
 		};
+		AA0000053082171C00352341 /* EnergyLensWidget */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = EnergyLensWidget;
+			sourceTree = "<group>";
+		};
+		BB0000053082171C00352341 /* ios-final-courseworkTests */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = "ios-final-courseworkTests";
+			sourceTree = "<group>";
+		};
 /* End PBXFileSystemSynchronizedRootGroup section */
 
 /* Begin PBXFrameworksBuildPhase section */
 		EFE74B703082171C00352341 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		AA0000063082171C00352341 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		BB0000063082171C00352341 /* Frameworks */ = {
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
@@ -33,6 +94,8 @@
 			isa = PBXGroup;
 			children = (
 				EFE74B753082171C00352341 /* ios-final-coursework */,
+				AA0000053082171C00352341 /* EnergyLensWidget */,
+				BB0000053082171C00352341 /* ios-final-courseworkTests */,
 				EFE74B743082171C00352341 /* Products */,
 			);
 			sourceTree = "<group>";
@@ -41,6 +104,8 @@
 			isa = PBXGroup;
 			children = (
 				EFE74B733082171C00352341 /* ios-final-coursework.app */,
+				AA0000023082171C00352341 /* EnergyLensWidgetExtension.appex */,
+				BB0000023082171C00352341 /* ios-final-courseworkTests.xctest */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -55,10 +120,12 @@
 				EFE74B6F3082171C00352341 /* Sources */,
 				EFE74B703082171C00352341 /* Frameworks */,
 				EFE74B713082171C00352341 /* Resources */,
+				AA0000043082171C00352341 /* Embed Foundation Extensions */,
 			);
 			buildRules = (
 			);
 			dependencies = (
+				AA0000073082171C00352341 /* PBXTargetDependency */,
 			);
 			fileSystemSynchronizedGroups = (
 				EFE74B753082171C00352341 /* ios-final-coursework */,
@@ -69,6 +136,51 @@
 			productName = "ios-final-coursework";
 			productReference = EFE74B733082171C00352341 /* ios-final-coursework.app */;
 			productType = "com.apple.product-type.application";
+		};
+		AA0000103082171C00352341 /* EnergyLensWidgetExtension */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = AA0000113082171F00352341 /* Build configuration list for PBXNativeTarget "EnergyLensWidgetExtension" */;
+			buildPhases = (
+				AA0000083082171C00352341 /* Sources */,
+				AA0000063082171C00352341 /* Frameworks */,
+				AA0000093082171C00352341 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			fileSystemSynchronizedGroups = (
+				AA0000053082171C00352341 /* EnergyLensWidget */,
+			);
+			name = EnergyLensWidgetExtension;
+			packageProductDependencies = (
+			);
+			productName = EnergyLensWidgetExtension;
+			productReference = AA0000023082171C00352341 /* EnergyLensWidgetExtension.appex */;
+			productType = "com.apple.product-type.app-extension";
+		};
+		BB0000103082171C00352341 /* ios-final-courseworkTests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = BB0000113082171F00352341 /* Build configuration list for PBXNativeTarget "ios-final-courseworkTests" */;
+			buildPhases = (
+				BB0000083082171C00352341 /* Sources */,
+				BB0000063082171C00352341 /* Frameworks */,
+				BB0000093082171C00352341 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				BB0000073082171C00352341 /* PBXTargetDependency */,
+			);
+			fileSystemSynchronizedGroups = (
+				BB0000053082171C00352341 /* ios-final-courseworkTests */,
+			);
+			name = "ios-final-courseworkTests";
+			packageProductDependencies = (
+			);
+			productName = "ios-final-courseworkTests";
+			productReference = BB0000023082171C00352341 /* ios-final-courseworkTests.xctest */;
+			productType = "com.apple.product-type.bundle.unit-test";
 		};
 /* End PBXNativeTarget section */
 
@@ -82,6 +194,13 @@
 				TargetAttributes = {
 					EFE74B723082171C00352341 = {
 						CreatedOnToolsVersion = 26.2;
+					};
+					AA0000103082171C00352341 = {
+						CreatedOnToolsVersion = 26.2;
+					};
+					BB0000103082171C00352341 = {
+						CreatedOnToolsVersion = 26.2;
+						TestTargetID = EFE74B723082171C00352341;
 					};
 				};
 			};
@@ -100,12 +219,28 @@
 			projectRoot = "";
 			targets = (
 				EFE74B723082171C00352341 /* ios-final-coursework */,
+				AA0000103082171C00352341 /* EnergyLensWidgetExtension */,
+				BB0000103082171C00352341 /* ios-final-courseworkTests */,
 			);
 		};
 /* End PBXProject section */
 
 /* Begin PBXResourcesBuildPhase section */
 		EFE74B713082171C00352341 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		AA0000093082171C00352341 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		BB0000093082171C00352341 /* Resources */ = {
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
@@ -122,7 +257,34 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		AA0000083082171C00352341 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		BB0000083082171C00352341 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		AA0000073082171C00352341 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = AA0000103082171C00352341 /* EnergyLensWidgetExtension */;
+			targetProxy = AA0000033082171C00352341 /* PBXContainerItemProxy */;
+		};
+		BB0000073082171C00352341 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = EFE74B723082171C00352341 /* ios-final-coursework */;
+			targetProxy = BB0000033082171C00352341 /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
 
 /* Begin XCBuildConfiguration section */
 		EFE74B7C3082171F00352341 /* Debug */ = {
@@ -177,7 +339,7 @@
 				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
 				GCC_WARN_UNUSED_FUNCTION = YES;
 				GCC_WARN_UNUSED_VARIABLE = YES;
-				IPHONEOS_DEPLOYMENT_TARGET = 26.2;
+				IPHONEOS_DEPLOYMENT_TARGET = 18.0;
 				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
 				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
 				MTL_FAST_MATH = YES;
@@ -234,7 +396,7 @@
 				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
 				GCC_WARN_UNUSED_FUNCTION = YES;
 				GCC_WARN_UNUSED_VARIABLE = YES;
-				IPHONEOS_DEPLOYMENT_TARGET = 26.2;
+				IPHONEOS_DEPLOYMENT_TARGET = 18.0;
 				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
 				MTL_ENABLE_DEBUG_INFO = NO;
 				MTL_FAST_MATH = YES;
@@ -249,16 +411,18 @@
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_ENTITLEMENTS = "Config/ios-final-coursework.entitlements";
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_KEY_NSCameraUsageDescription = "EnergyLens requires camera access to scan your electricity bills.";
+				INFOPLIST_KEY_NSFaceIDUsageDescription = "EnergyLens uses Face ID to unlock your energy data securely.";
+				INFOPLIST_KEY_NSLocationWhenInUseUsageDescription = "EnergyLens uses your location to detect your town for live weather and AC load forecasts.";
 				INFOPLIST_KEY_NSPhotoLibraryUsageDescription = "EnergyLens requires photo library access to import electricity bill screenshots.";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
-				INFOPLIST_KEY_NSFaceIDUsageDescription = "EnergyLens uses Face ID to unlock your energy data securely.";
 				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
 				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone = "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
 				LD_RUNPATH_SEARCH_PATHS = (
@@ -283,16 +447,18 @@
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_ENTITLEMENTS = "Config/ios-final-coursework.entitlements";
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_KEY_NSCameraUsageDescription = "EnergyLens requires camera access to scan your electricity bills.";
+				INFOPLIST_KEY_NSFaceIDUsageDescription = "EnergyLens uses Face ID to unlock your energy data securely.";
+				INFOPLIST_KEY_NSLocationWhenInUseUsageDescription = "EnergyLens uses your location to detect your town for live weather and AC load forecasts.";
 				INFOPLIST_KEY_NSPhotoLibraryUsageDescription = "EnergyLens requires photo library access to import electricity bill screenshots.";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
-				INFOPLIST_KEY_NSFaceIDUsageDescription = "EnergyLens uses Face ID to unlock your energy data securely.";
 				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
 				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone = "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
 				LD_RUNPATH_SEARCH_PATHS = (
@@ -309,6 +475,94 @@
 				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
 				SWIFT_VERSION = 5.0;
 				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Release;
+		};
+		AA0000123082171F00352341 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_ENTITLEMENTS = Config/EnergyLensWidget.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = "Config/EnergyLensWidget-Info.plist";
+				INFOPLIST_KEY_CFBundleDisplayName = "EnergyLens Summary";
+				INFOPLIST_KEY_NSHumanReadableCopyright = "";
+				IPHONEOS_DEPLOYMENT_TARGET = 18.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = "Achintha.ios-final-coursework.EnergyLensWidget";
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SKIP_INSTALL = YES;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+		AA0000133082171F00352341 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_ENTITLEMENTS = Config/EnergyLensWidget.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = "Config/EnergyLensWidget-Info.plist";
+				INFOPLIST_KEY_CFBundleDisplayName = "EnergyLens Summary";
+				INFOPLIST_KEY_NSHumanReadableCopyright = "";
+				IPHONEOS_DEPLOYMENT_TARGET = 18.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = "Achintha.ios-final-coursework.EnergyLensWidget";
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SKIP_INSTALL = YES;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Release;
+		};
+		BB0000123082171F00352341 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 18.0;
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = "Achintha.ios-final-courseworkTests";
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_EMIT_LOC_STRINGS = NO;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/ios-final-coursework.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/ios-final-coursework";
+			};
+			name = Debug;
+		};
+		BB0000133082171F00352341 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 18.0;
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = "Achintha.ios-final-courseworkTests";
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_EMIT_LOC_STRINGS = NO;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/ios-final-coursework.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/ios-final-coursework";
 			};
 			name = Release;
 		};
@@ -329,6 +583,24 @@
 			buildConfigurations = (
 				EFE74B7F3082171F00352341 /* Debug */,
 				EFE74B803082171F00352341 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		AA0000113082171F00352341 /* Build configuration list for PBXNativeTarget "EnergyLensWidgetExtension" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				AA0000123082171F00352341 /* Debug */,
+				AA0000133082171F00352341 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		BB0000113082171F00352341 /* Build configuration list for PBXNativeTarget "ios-final-courseworkTests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				BB0000123082171F00352341 /* Debug */,
+				BB0000133082171F00352341 /* Release */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;

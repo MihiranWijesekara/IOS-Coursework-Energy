@@ -2,8 +2,6 @@
 //  GradientButton.swift
 //  ios-final-coursework
 //
-//  Created by student5 on 2026-10-16.
-//
 
 import SwiftUI
 
@@ -12,7 +10,7 @@ public struct GradientButton: View {
     public var iconName: String? = nil
     public var rightChevron: Bool = false
     public let action: () -> Void
-    
+
     public init(
         title: String,
         iconName: String? = nil,
@@ -24,24 +22,24 @@ public struct GradientButton: View {
         self.rightChevron = rightChevron
         self.action = action
     }
-    
+
     public var body: some View {
         Button(action: action) {
             HStack(spacing: 10) {
                 if let icon = iconName {
                     Image(systemName: icon)
-                        .font(.system(size: 18, weight: .semibold))
+                        .font(.headline.weight(.semibold))
                         .foregroundColor(.white)
                 }
-                
+
                 Text(title)
-                    .font(.system(size: 16, weight: .bold))
+                    .font(.headline.weight(.bold))
                     .foregroundColor(.white)
-                
+
                 if rightChevron {
                     Spacer()
                     Image(systemName: "chevron.right")
-                        .font(.system(size: 14, weight: .bold))
+                        .font(.subheadline.weight(.bold))
                         .foregroundColor(.white.opacity(0.85))
                 }
             }
@@ -52,5 +50,6 @@ public struct GradientButton: View {
             .cornerRadius(14)
             .shadow(color: Color.black.opacity(0.12), radius: 6, x: 0, y: 3)
         }
+        .accessibilityLabel(title)
     }
 }

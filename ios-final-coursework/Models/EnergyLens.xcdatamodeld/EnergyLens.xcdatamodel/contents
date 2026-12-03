@@ -1,0 +1,107 @@
+<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<model type="com.apple.IDECoreDataModeler.DataModel" documentVersion="1.0" lastSavedToolsVersion="23507" systemVersion="24A335" minimumToolsVersion="Automatic" sourceLanguage="Swift" usedWithSwiftData="NO" userDefinedModelVersionIdentifier="">
+    <entity name="CDAppliance" representedClassName="CDAppliance" syncable="YES">
+        <attribute name="brand" optional="YES" attributeType="String"/>
+        <attribute name="category" optional="YES" attributeType="String"/>
+        <attribute name="daysPerWeek" optional="YES" attributeType="Integer 64" defaultValueString="0" usesScalarValueType="YES"/>
+        <attribute name="hoursPerDay" attributeType="Double" defaultValueString="0.0" usesScalarValueType="YES"/>
+        <attribute name="id" attributeType="UUID" usesScalarValueType="NO"/>
+        <attribute name="name" attributeType="String" defaultValueString=""/>
+        <attribute name="powerW" attributeType="Integer 64" defaultValueString="0" usesScalarValueType="YES"/>
+        <attribute name="quantity" attributeType="Integer 64" defaultValueString="1" usesScalarValueType="YES"/>
+        <attribute name="usageMode" attributeType="String" defaultValueString="All day"/>
+        <attribute name="userEmail" attributeType="String" defaultValueString=""/>
+    </entity>
+    <entity name="CDElectricityBill" representedClassName="CDElectricityBill" syncable="YES">
+        <attribute name="accountNumber" attributeType="String" defaultValueString=""/>
+        <attribute name="billingMonth" attributeType="String" defaultValueString=""/>
+        <attribute name="billURL" attributeType="String" defaultValueString=""/>
+        <attribute name="consumptionKwh" attributeType="Double" defaultValueString="0.0" usesScalarValueType="YES"/>
+        <attribute name="currency" attributeType="String" defaultValueString="LKR"/>
+        <attribute name="currentReading" optional="YES" attributeType="Integer 64" defaultValueString="0" usesScalarValueType="YES"/>
+        <attribute name="customerName" attributeType="String" defaultValueString=""/>
+        <attribute name="dueDate" attributeType="String" defaultValueString=""/>
+        <attribute name="electricityCharge" attributeType="Double" defaultValueString="0.0" usesScalarValueType="YES"/>
+        <attribute name="extractionConfidence" attributeType="Double" defaultValueString="1.0" usesScalarValueType="YES"/>
+        <attribute name="formatTypeRaw" attributeType="String" defaultValueString="Standard Bill"/>
+        <attribute name="hasEnergyChargeValue" attributeType="Boolean" defaultValueString="NO" usesScalarValueType="YES"/>
+        <attribute name="hasLevyValue" attributeType="Boolean" defaultValueString="NO" usesScalarValueType="YES"/>
+        <attribute name="hasMonthlyBillValue" attributeType="Boolean" defaultValueString="NO" usesScalarValueType="YES"/>
+        <attribute name="hasOutstandingValue" attributeType="Boolean" defaultValueString="NO" usesScalarValueType="YES"/>
+        <attribute name="hasPaymentsValue" attributeType="Boolean" defaultValueString="NO" usesScalarValueType="YES"/>
+        <attribute name="hasPreviousBalanceValue" attributeType="Boolean" defaultValueString="NO" usesScalarValueType="YES"/>
+        <attribute name="hasReadingsValue" attributeType="Boolean" defaultValueString="NO" usesScalarValueType="YES"/>
+        <attribute name="id" attributeType="UUID" usesScalarValueType="NO"/>
+        <attribute name="imageData" optional="YES" attributeType="Binary" allowsExternalBinaryDataStorage="YES"/>
+        <attribute name="isVerified" attributeType="Boolean" defaultValueString="YES" usesScalarValueType="YES"/>
+        <attribute name="monthlyBill" attributeType="Double" defaultValueString="0.0" usesScalarValueType="YES"/>
+        <attribute name="outstandingBalance" attributeType="Double" defaultValueString="0.0" usesScalarValueType="YES"/>
+        <attribute name="outstandingDate" attributeType="String" defaultValueString=""/>
+        <attribute name="payments" attributeType="Double" defaultValueString="0.0" usesScalarValueType="YES"/>
+        <attribute name="periodEnd" attributeType="Date" usesScalarValueType="NO"/>
+        <attribute name="periodStart" attributeType="Date" usesScalarValueType="NO"/>
+        <attribute name="previousBalance" attributeType="Double" defaultValueString="0.0" usesScalarValueType="YES"/>
+        <attribute name="previousReading" optional="YES" attributeType="Integer 64" defaultValueString="0" usesScalarValueType="YES"/>
+        <attribute name="providerName" attributeType="String" defaultValueString="CEB"/>
+        <attribute name="rawOCRText" attributeType="String" defaultValueString=""/>
+        <attribute name="readingDate" attributeType="String" defaultValueString=""/>
+        <attribute name="readingReference" attributeType="String" defaultValueString=""/>
+        <attribute name="scannedDate" attributeType="Date" usesScalarValueType="NO"/>
+        <attribute name="sscLevy" attributeType="Double" defaultValueString="0.0" usesScalarValueType="YES"/>
+        <attribute name="tariffCategory" attributeType="String" defaultValueString=""/>
+        <attribute name="totalAmount" attributeType="Double" defaultValueString="0.0" usesScalarValueType="YES"/>
+        <attribute name="userEmail" attributeType="String" defaultValueString=""/>
+    </entity>
+    <entity name="CDNotificationItem" representedClassName="CDNotificationItem" syncable="YES">
+        <attribute name="category" attributeType="String" defaultValueString="general"/>
+        <attribute name="createdAt" attributeType="Date" usesScalarValueType="NO"/>
+        <attribute name="id" attributeType="UUID" usesScalarValueType="NO"/>
+        <attribute name="isRead" attributeType="Boolean" defaultValueString="NO" usesScalarValueType="YES"/>
+        <attribute name="message" attributeType="String" defaultValueString=""/>
+        <attribute name="title" attributeType="String" defaultValueString=""/>
+        <attribute name="userEmail" attributeType="String" defaultValueString=""/>
+    </entity>
+    <entity name="CDPrediction" representedClassName="CDPrediction" syncable="YES">
+        <attribute name="id" attributeType="UUID" usesScalarValueType="NO"/>
+        <attribute name="predictedBill" attributeType="Double" defaultValueString="0.0" usesScalarValueType="YES"/>
+        <attribute name="predictedKwh" attributeType="Double" defaultValueString="0.0" usesScalarValueType="YES"/>
+        <attribute name="predictionDate" attributeType="Date" usesScalarValueType="NO"/>
+        <attribute name="usedCoreML" attributeType="Boolean" defaultValueString="YES" usesScalarValueType="YES"/>
+        <attribute name="userEmail" attributeType="String" defaultValueString=""/>
+    </entity>
+    <entity name="CDSavingsScenario" representedClassName="CDSavingsScenario" syncable="YES">
+        <attribute name="adjustmentType" attributeType="String" defaultValueString=""/>
+        <attribute name="applianceName" attributeType="String" defaultValueString=""/>
+        <attribute name="createdAt" attributeType="Date" usesScalarValueType="NO"/>
+        <attribute name="estimatedKwhSaved" attributeType="Double" defaultValueString="0.0" usesScalarValueType="YES"/>
+        <attribute name="estimatedLkrSaved" attributeType="Double" defaultValueString="0.0" usesScalarValueType="YES"/>
+        <attribute name="id" attributeType="UUID" usesScalarValueType="NO"/>
+        <attribute name="originalHoursPerDay" attributeType="Double" defaultValueString="0.0" usesScalarValueType="YES"/>
+        <attribute name="scenarioTitle" attributeType="String" defaultValueString=""/>
+        <attribute name="targetHoursPerDay" attributeType="Double" defaultValueString="0.0" usesScalarValueType="YES"/>
+        <attribute name="userEmail" attributeType="String" defaultValueString=""/>
+    </entity>
+    <entity name="CDUser" representedClassName="CDUser" syncable="YES">
+        <attribute name="district" optional="YES" attributeType="String"/>
+        <attribute name="email" attributeType="String" defaultValueString=""/>
+        <attribute name="firstName" attributeType="String" defaultValueString=""/>
+        <attribute name="id" attributeType="UUID" usesScalarValueType="NO"/>
+        <attribute name="lastName" attributeType="String" defaultValueString=""/>
+        <attribute name="occupants" attributeType="Integer 64" defaultValueString="3" usesScalarValueType="YES"/>
+        <attribute name="passwordHash" attributeType="String" defaultValueString=""/>
+        <attribute name="phone" optional="YES" attributeType="String"/>
+        <attribute name="province" optional="YES" attributeType="String"/>
+        <attribute name="town" optional="YES" attributeType="String"/>
+    </entity>
+    <entity name="CDWeatherCache" representedClassName="CDWeatherCache" syncable="YES">
+        <attribute name="condition" optional="YES" attributeType="String"/>
+        <attribute name="date" attributeType="Date" usesScalarValueType="NO"/>
+        <attribute name="highTemp" optional="YES" attributeType="Double" defaultValueString="0.0" usesScalarValueType="YES"/>
+        <attribute name="humidity" attributeType="Double" defaultValueString="75.0" usesScalarValueType="YES"/>
+        <attribute name="id" attributeType="UUID" usesScalarValueType="NO"/>
+        <attribute name="lowTemp" optional="YES" attributeType="Double" defaultValueString="0.0" usesScalarValueType="YES"/>
+        <attribute name="precipProb" optional="YES" attributeType="Double" defaultValueString="0.0" usesScalarValueType="YES"/>
+        <attribute name="town" attributeType="String" defaultValueString="Colombo"/>
+        <attribute name="userEmail" attributeType="String" defaultValueString=""/>
+    </entity>
+</model>
