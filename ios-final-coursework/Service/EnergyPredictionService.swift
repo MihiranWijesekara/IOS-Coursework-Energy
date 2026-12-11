@@ -130,19 +130,10 @@ public final class EnergyPredictionService: EnergyPredictionProtocol, @unchecked
         let mlResult = coreMLPredict(features)
         lastModelError = mlResult.error
 
-        let usedCoreML: Bool
-        let kwh: Double
-        if let mlVal = mlResult.value {
-            kwh = max(1.0, mlVal)
-            usedCoreML = true
-        } else {
-            // Deterministic weighted fallback when Core ML model isn't available in test host
-            let tempFactor = 1.0 + max(0.0, temp - 26.0) * 0.015
-            let occFactor = 1.0 + Double(max(0, resolvedOccupants - 3)) * 0.04
-            let base = applianceKWh > 0 ? (historicalAvg * 0.7 + applianceKWh * 0.3) : historicalAvg
-            kwh = max(1.0, base * tempFactor * occFactor)
-            usedCoreML = false
+        guard let mlVal = mlResult.value else {
+            return nil
         }
+        let kwh = max(1.0, mlVal)
 
         let billAmount = latest.effectiveMonthlyAmount
         let userEffectiveRate = latest.totalKWh > 0 ? (billAmount / latest.totalKWh) : 0.0
@@ -175,7 +166,7 @@ public final class EnergyPredictionService: EnergyPredictionProtocol, @unchecked
             predictedKWh: kwh,
             predictedCost: predictedCost,
             currency: currency,
-            usedCoreML: usedCoreML,
+            usedCoreML: true,
             billsAnalyzed: bills.count,
             historicalAvgKWh: historicalAvg,
             calibratedApplianceCount: appliances.count,

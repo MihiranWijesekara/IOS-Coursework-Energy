@@ -1,16 +1,8 @@
-//
-//  ServiceProtocols.swift
-//  ios-final-coursework
-//
-//  Protocol-Oriented Dependency Injection contracts for MVVM ViewModels and Swift Testing.
-//
-
 import Foundation
 import UIKit
 
-/// User-scoped persistence repository backed by Core Data (`NSPersistentContainer`).
 public protocol PersistenceRepositoryProtocol: AnyObject {
-    // User
+   
     func findUser(email: String) -> UserRecord?
     func allUsers() -> [UserRecord]
     func userExists(email: String) -> Bool

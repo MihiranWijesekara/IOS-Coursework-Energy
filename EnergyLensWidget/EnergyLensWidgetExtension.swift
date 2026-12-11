@@ -1,11 +1,3 @@
-//
-//  EnergyLensWidgetExtension.swift
-//  EnergyLensWidget
-//
-//  Dedicated WidgetKit Extension (@main WidgetBundle) supporting
-//  .systemSmall, .systemMedium, and .systemLarge plus AppIntents refresh.
-//
-
 import WidgetKit
 import SwiftUI
 import AppIntents

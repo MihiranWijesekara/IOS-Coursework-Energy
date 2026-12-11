@@ -48,7 +48,6 @@ public struct ContentView: View {
         }
     }
 
-    // MARK: - iPhone Shell (TabView + NavigationStack)
 
     private var iPhoneTabShell: some View {
         VStack(spacing: 0) {
@@ -59,7 +58,6 @@ public struct ContentView: View {
         }
     }
 
-    // MARK: - iPad Shell (NavigationSplitView Sidebar)
 
     private var iPadSplitShell: some View {
         NavigationSplitView {
